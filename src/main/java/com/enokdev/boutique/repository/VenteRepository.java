@@ -195,13 +195,18 @@ public class VenteRepository {
 
     /**
      * Créances agrégées par client (clients ayant un reste dû), triées par
-     * créance décroissante — vue d'ensemble, base de F9.
+     * créance décroissante — vue d'ensemble, base des relances (F9).
+     *
+     * <p>Inclut {@code MIN(v.dateVente)} parmi les ventes non soldées : date de
+     * la créance la plus ancienne du client, base du calcul d'ancienneté pour
+     * les relances (issue #20).</p>
      */
     public List<com.enokdev.boutique.dto.CreanceClientDto> creancesGroupeesParClient() {
         return em.createQuery(
                         "SELECT new com.enokdev.boutique.dto.CreanceClientDto(" +
                                 "c.id, c.nom, c.telephone, " +
-                                "SUM(v.montantTotal - COALESCE(v.montantPaye, 0)), COUNT(v)) " +
+                                "SUM(v.montantTotal - COALESCE(v.montantPaye, 0)), COUNT(v), " +
+                                "MIN(v.dateVente)) " +
                                 "FROM Vente v JOIN v.client c " +
                                 "WHERE v.montantTotal > COALESCE(v.montantPaye, 0) " +
                                 "GROUP BY c.id, c.nom, c.telephone " +

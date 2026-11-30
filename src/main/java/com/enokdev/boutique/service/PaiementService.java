@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -89,7 +90,29 @@ public class PaiementService {
     /** Vue d'ensemble : clients débiteurs et leur créance totale (base de F9). */
     @Transactional(readOnly = true)
     public List<CreanceClientDto> creancesParClient() {
-        return venteRepository.creancesGroupeesParClient();
+        return creancesParClient(null, null);
+    }
+
+    /**
+     * Vue des créances outillée pour les relances (issue #20 — F9) : calcule
+     * l'ancienneté (âge de la créance la plus ancienne), filtre sur nom /
+     * téléphone puis trie (montant décroissant par défaut, ou ancienneté).
+     *
+     * @param tri     {@code "anciennete"} ou {@code "montant"} (défaut)
+     * @param filtre  texte de recherche sur nom / téléphone (optionnel)
+     */
+    @Transactional(readOnly = true)
+    public List<CreanceClientDto> creancesParClient(String tri, String filtre) {
+        LocalDate aujourdhui = LocalDate.now();
+        List<CreanceClientDto> creances = venteRepository.creancesGroupeesParClient();
+        creances.forEach(c -> {
+            c.setAncienneteJours(
+                    RelanceCreances.ancienneteJours(c.getDateVentePlusAncienne(), aujourdhui));
+            c.setLienWhatsApp(RelanceCreances.lienWhatsApp(
+                    c.getClientTelephone(), RelanceCreances.messageRelance(c)));
+        });
+        List<CreanceClientDto> filtrees = RelanceCreances.filtrer(creances, filtre);
+        return RelanceCreances.trier(filtrees, tri);
     }
 
     /** Backfill des ventes antérieures à F8 (statut non renseigné -> Payée). */
