@@ -82,6 +82,30 @@ public class VenteRepository {
     }
 
     /**
+     * Nombre de ventes rattachées à un utilisateur. Sert à l'effacement sûr des
+     * données de démo (issue #19) : un compte de démo encore utilisé par de
+     * vraies ventes ne doit pas être supprimé.
+     */
+    public long countByUtilisateurId(Long utilisateurId) {
+        return em.createQuery(
+                        "SELECT COUNT(v) FROM Vente v WHERE v.utilisateur.id = :id", Long.class)
+                .setParameter("id", utilisateurId)
+                .getSingleResult();
+    }
+
+    /**
+     * Nombre de lignes de vente référençant un produit. Sert à l'effacement sûr
+     * des données de démo (issue #19) : un produit de démo encore vendu par de
+     * vraies ventes ne doit pas être supprimé.
+     */
+    public long countLignesByProduitId(Long produitId) {
+        return em.createQuery(
+                        "SELECT COUNT(lv) FROM LigneVente lv WHERE lv.produit.id = :id", Long.class)
+                .setParameter("id", produitId)
+                .getSingleResult();
+    }
+
+    /**
      * Ventes sans client rattaché mais avec un nom de client renseigné :
      * cibles de la migration du texte libre vers l'entité Client (issue #7).
      * Exclut le libellé « client de passage » (anonyme), qui ne doit pas

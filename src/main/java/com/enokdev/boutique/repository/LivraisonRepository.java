@@ -63,6 +63,28 @@ public class LivraisonRepository {
         em.remove(em.contains(livraison) ? livraison : em.merge(livraison));
     }
 
+    /**
+     * Nombre de livraisons rattachées à un utilisateur (effacement sûr de la
+     * démo, issue #19).
+     */
+    public long countByUtilisateurId(Long utilisateurId) {
+        return em.createQuery(
+                        "SELECT COUNT(l) FROM Livraison l WHERE l.utilisateur.id = :id", Long.class)
+                .setParameter("id", utilisateurId)
+                .getSingleResult();
+    }
+
+    /**
+     * Nombre de lignes de livraison référençant un produit (effacement sûr de la
+     * démo, issue #19).
+     */
+    public long countLignesByProduitId(Long produitId) {
+        return em.createQuery(
+                        "SELECT COUNT(ll) FROM LigneLivraison ll WHERE ll.produit.id = :id", Long.class)
+                .setParameter("id", produitId)
+                .getSingleResult();
+    }
+
     public Object findLivraisonsQuotidiennes(LocalDateTime debut, LocalDateTime fin) {
             return em.createQuery(
                     "SELECT DATE(l.dateLivraison) AS date, COUNT(l) AS nombreLivraisons, SUM(l.montantTotal) AS montantTotal " +
