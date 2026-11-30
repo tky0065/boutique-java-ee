@@ -1,6 +1,7 @@
 package com.enokdev.boutique.service;
 
 import com.enokdev.boutique.model.Vente;
+import com.enokdev.boutique.repository.PaiementRepository;
 import com.enokdev.boutique.repository.VenteRepository;
 import org.junit.jupiter.api.Test;
 
@@ -36,10 +37,19 @@ class VenteServiceDeleteTest {
         }
     }
 
+    /** Faux dépôt de paiements : deleteByVenteId sans base (issue #15). */
+    static class FauxPaiementRepository extends PaiementRepository {
+        @Override
+        public int deleteByVenteId(Long venteId) {
+            return 0;
+        }
+    }
+
     private VenteService venteServiceAvec(FauxVenteRepository repo) {
-        // deleteVente ne touche que venteRepository ; les autres dépendances
-        // ne sont pas sollicitées par ce chemin.
-        return new VenteService(repo, null, null, null, null, null);
+        // deleteVente ne touche que venteRepository et paiementRepository ; les
+        // autres dépendances ne sont pas sollicitées par ce chemin.
+        return new VenteService(repo, null, null, null, null,
+                new FauxPaiementRepository(), null);
     }
 
     @Test

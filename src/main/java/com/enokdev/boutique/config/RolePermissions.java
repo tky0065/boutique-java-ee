@@ -17,6 +17,7 @@ public class RolePermissions {
                 "LIVRAISON_LIRE", "LIVRAISON_CREER", "LIVRAISON_MODIFIER", "LIVRAISON_SUPPRIMER",
                 "UTILISATEUR_LIRE", "UTILISATEUR_CREER", "UTILISATEUR_MODIFIER", "UTILISATEUR_SUPPRIMER",
                 "CLIENT_LIRE", "CLIENT_CREER", "CLIENT_MODIFIER", "CLIENT_SUPPRIMER",
+                "PAIEMENT_LIRE", "PAIEMENT_ENCAISSER",
                 "RAPPORT_LIRE"
         ));
         PERMISSIONS.put(Utilisateur.Role.ADMIN, adminPerms);
@@ -27,7 +28,10 @@ public class RolePermissions {
                 "PRODUIT_LIRE",
                 // La caisse a besoin de consulter l'annuaire et de créer un
                 // client à la volée (issue #7) — sans pouvoir le modifier/supprimer.
-                "CLIENT_LIRE", "CLIENT_CREER"
+                "CLIENT_LIRE", "CLIENT_CREER",
+                // La caisse encaisse les versements et consulte les créances
+                // (issue #15 — F8).
+                "PAIEMENT_LIRE", "PAIEMENT_ENCAISSER"
         ));
         PERMISSIONS.put(Utilisateur.Role.VENDEUR, vendeurPerms);
 

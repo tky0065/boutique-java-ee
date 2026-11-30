@@ -51,6 +51,7 @@
                         <th>Date</th>
                         <th>Client</th>
                         <th>Montant</th>
+                        <th>Statut</th>
                         <th>Vendeur</th>
                         <th>Actions</th>
                     </tr>
@@ -68,9 +69,14 @@
                             <td>
                               ${vente.dateVenteFormatted}
                             </td>
-                            <td>${vente.nomClient}</td>
+                            <td><c:out value="${vente.nomClient}"/></td>
                             <td>
                                 <fmt:formatNumber value="${vente.montantTotal}" pattern="#,##0"/> FCFA
+                            </td>
+                            <td>
+                                <c:set var="statutClasse"
+                                       value="${vente.statut == 'PAYEE' ? 'bg-success' : (vente.statut == 'PARTIELLE' ? 'bg-warning text-dark' : 'bg-danger')}"/>
+                                <span class="badge ${statutClasse}">${vente.statutLibelle}</span>
                             </td>
                             <td>${vente.utilisateurNomComplet}</td>
                             <td>

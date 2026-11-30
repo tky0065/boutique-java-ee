@@ -52,6 +52,23 @@ public class Vente {
     @Column(name = "montant_total", nullable = false)
     private BigDecimal montantTotal;
 
+    /**
+     * Montant déjà encaissé pour cette vente (somme des {@link Paiement}) —
+     * issue #15 (F8). Maintenu de façon incrémentale par le service. Nullable
+     * en base pour l'auto-DDL sur les ventes antérieures à F8 (backfill au
+     * démarrage), mais toujours renseigné pour une vente créée depuis F8.
+     */
+    @Column(name = "montant_paye")
+    private BigDecimal montantPaye;
+
+    /**
+     * Statut de règlement (Payée / Partielle / Crédit) — issue #15 (F8).
+     * Déduit du total et du montant payé via {@code PaiementCalculator}.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "statut")
+    private StatutVente statut;
+
     @ManyToOne
     @JoinColumn(name = "utilisateur_id", nullable = false)
     private Utilisateur utilisateur;
