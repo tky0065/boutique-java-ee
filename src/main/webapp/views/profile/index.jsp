@@ -116,6 +116,63 @@
       </div>
     </div>
   </div>
+
+  <%-- Code PIN de changement rapide de vendeur (issue #8 — F13).
+       Le PIN permet de reprendre la caisse sans retaper identifiant + mot de
+       passe. Il est stocké haché. Le mot de passe courant autorise sa mise à jour. --%>
+  <div class="row mt-4">
+    <div class="col-md-6">
+      <div class="card shadow">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-person-badge"></i> Code PIN vendeur</h5>
+        </div>
+        <div class="card-body">
+          <p class="text-muted small">
+            Définissez un code à 4 à 6 chiffres pour reprendre rapidement la caisse
+            depuis l'écran de vente, sans retaper votre identifiant ni votre mot de passe.
+          </p>
+          <form action="<c:url value='/profile/pin'/>" method="post" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Mot de passe actuel</label>
+              <input type="password" class="form-control" name="motDePasse" autocomplete="off" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Nouveau code PIN (4 à 6 chiffres)</label>
+              <input type="password" class="form-control" name="pin" inputmode="numeric"
+                     autocomplete="off" pattern="\d{4,6}" minlength="4" maxlength="6" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Confirmer le code PIN</label>
+              <input type="password" class="form-control" name="confirmPin" inputmode="numeric"
+                     autocomplete="off" pattern="\d{4,6}" minlength="4" maxlength="6" required>
+            </div>
+
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-save"></i> Enregistrer le code PIN
+              </button>
+            </div>
+          </form>
+
+          <hr>
+          <%-- Suppression du PIN : exige aussi le mot de passe courant. --%>
+          <form action="<c:url value='/profile/pin/supprimer'/>" method="post" class="row g-2 align-items-end">
+            <div class="col-sm-7">
+              <label class="form-label mb-1">Mot de passe actuel</label>
+              <input type="password" class="form-control" name="motDePasse" autocomplete="off" required>
+            </div>
+            <div class="col-sm-5 text-end">
+              <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash"></i> Supprimer le code PIN
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
     <!-- Footer -->
     <c:import url="../layout/footer.jsp"/>

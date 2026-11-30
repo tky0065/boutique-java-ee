@@ -50,6 +50,17 @@ public class UtilisateurRepository {
 
 
 
+    /**
+     * Utilisateurs ayant défini un code PIN (issue #8 — F13). Sert à la bascule
+     * rapide de vendeur : le PIN saisi est comparé au hachage de chacun.
+     */
+    public List<Utilisateur> findAllWithPin() {
+        return em.createQuery(
+                        "SELECT u FROM Utilisateur u WHERE u.pinHash IS NOT NULL",
+                        Utilisateur.class)
+                .getResultList();
+    }
+
     public void delete(Utilisateur utilisateur) {
         em.remove(em.contains(utilisateur) ? utilisateur : em.merge(utilisateur));
     }

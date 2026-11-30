@@ -89,3 +89,7 @@ Rôle gérant les produits et les livraisons, sans accès aux coûts ni aux marg
 
 **Vendeur** :
 Rôle réalisant les ventes et les encaissements, sans accès aux coûts ni aux marges.
+
+**Code PIN** :
+Code court (4 à 6 chiffres) propre à un utilisateur, stocké haché, permettant de reprendre rapidement la caisse (changement de vendeur actif) sans retaper identifiant et mot de passe. Optionnel ; distinct du mot de passe.
+_Avoid_: Code secret, mot de passe court

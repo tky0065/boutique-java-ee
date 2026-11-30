@@ -2,6 +2,7 @@ package com.enokdev.boutique.controller;
 
 import com.enokdev.boutique.dto.LivraisonDto;
 import com.enokdev.boutique.dto.LivraisonResponse;
+import com.enokdev.boutique.dto.UtilisateurDto;
 import com.enokdev.boutique.dto.VenteDto;
 import com.enokdev.boutique.dto.VenteResponse;
 import com.enokdev.boutique.model.MoyenPaiement;
@@ -10,7 +11,9 @@ import com.enokdev.boutique.service.FacturePartage;
 import com.enokdev.boutique.service.PaiementService;
 import com.enokdev.boutique.service.ProduitService;
 import com.enokdev.boutique.service.TicketService;
+import com.enokdev.boutique.service.UtilisateurService;
 import com.enokdev.boutique.service.VenteService;
+import com.enokdev.boutique.utils.SessionVendeur;
 import com.enokdev.boutique.utils.RequiredPermission;
 import com.enokdev.boutique.utils.RequiredRole;
 import jakarta.persistence.EntityNotFoundException;
@@ -45,6 +48,7 @@ public class VenteController {
     private final ProduitService produitService;
     private final TicketService ticketService;
     private final PaiementService paiementService;
+    private final UtilisateurService utilisateurService;
     Logger log = LogManager.getLogger();
 
     @GetMapping
@@ -68,6 +72,67 @@ public class VenteController {
         model.addAttribute("vente", new VenteDto());
         model.addAttribute("produits", produitService.getAllProduits());
         return "ventes/form";
+    }
+
+    /**
+     * Changement rapide de vendeur par code PIN (issue #8 — F13). Depuis la
+     * caisse, un vendeur reprend la main en saisissant son seul PIN : la session
+     * est réétablie sur son compte, si bien que les ventes créées ensuite lui
+     * sont attribuées (l'attribution lit {@code session.userId}). L'endpoint est
+     * hors {@code /auth} : l'intercepteur d'authentification exige donc une
+     * session déjà ouverte pour l'appeler.
+     */
+    /** Anti-force brute de la bascule par PIN : limite les essais par session. */
+    private static final String ATTR_TENTATIVES_PIN = "switchVendeurTentatives";
+    private static final String ATTR_BLOCAGE_PIN = "switchVendeurBlocageJusqu";
+    private static final int MAX_TENTATIVES_PIN = 5;
+    private static final long BLOCAGE_PIN_MS = 5 * 60 * 1000L;
+
+    @PostMapping("/switch-vendeur")
+    public String changerVendeur(@RequestParam(name = "pin") String pin,
+                                 HttpSession session,
+                                 RedirectAttributes redirectAttributes) {
+        // Verrou temporaire après trop d'essais erronés : évite qu'un utilisateur
+        // connecté ne force le PIN d'un autre (p. ex. pour acquérir un rôle plus élevé).
+        Long blocageJusqu = (Long) session.getAttribute(ATTR_BLOCAGE_PIN);
+        long maintenant = System.currentTimeMillis();
+        if (blocageJusqu != null && maintenant < blocageJusqu) {
+            long secondes = (blocageJusqu - maintenant) / 1000 + 1;
+            redirectAttributes.addFlashAttribute("error",
+                    "Trop de tentatives. Réessayez dans " + secondes + " seconde(s).");
+            return "redirect:/ventes/nouvelle";
+        }
+
+        Long ancienUserId = (Long) session.getAttribute(SessionVendeur.USER_ID);
+        try {
+            UtilisateurDto vendeur = utilisateurService.authentifierParPin(pin);
+            SessionVendeur.etablir(session::setAttribute, vendeur);
+            // Réinitialise le compteur d'essais après une bascule réussie.
+            session.removeAttribute(ATTR_TENTATIVES_PIN);
+            session.removeAttribute(ATTR_BLOCAGE_PIN);
+            // Traçabilité de l'attribution (jamais le PIN, uniquement les ids).
+            log.info("Bascule de vendeur à la caisse : userId {} -> {}", ancienUserId, vendeur.getId());
+            redirectAttributes.addFlashAttribute("success",
+                    "Caisse reprise par " + vendeur.getPrenom() + " " + vendeur.getNom());
+        } catch (RuntimeException e) {
+            int tentatives = incrementerTentatives(session);
+            if (tentatives >= MAX_TENTATIVES_PIN) {
+                session.setAttribute(ATTR_BLOCAGE_PIN, maintenant + BLOCAGE_PIN_MS);
+                session.removeAttribute(ATTR_TENTATIVES_PIN);
+                log.warn("Bascule de vendeur verrouillée après {} tentatives (userId {})",
+                        tentatives, ancienUserId);
+            }
+            redirectAttributes.addFlashAttribute("error",
+                    "Changement de vendeur impossible : " + e.getMessage());
+        }
+        return "redirect:/ventes/nouvelle";
+    }
+
+    private int incrementerTentatives(HttpSession session) {
+        Integer tentatives = (Integer) session.getAttribute(ATTR_TENTATIVES_PIN);
+        int valeur = (tentatives == null ? 0 : tentatives) + 1;
+        session.setAttribute(ATTR_TENTATIVES_PIN, valeur);
+        return valeur;
     }
 
     @RequiredPermission("VENTE_CREER")

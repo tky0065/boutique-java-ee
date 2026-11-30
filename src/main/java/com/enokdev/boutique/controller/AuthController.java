@@ -2,6 +2,7 @@ package com.enokdev.boutique.controller;
 
 import com.enokdev.boutique.dto.UtilisateurDto;
 import com.enokdev.boutique.service.UtilisateurService;
+import com.enokdev.boutique.utils.SessionVendeur;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -30,9 +31,7 @@ public class AuthController {
                         RedirectAttributes redirectAttributes) {
         try {
             UtilisateurDto utilisateur = utilisateurService.authenticateUtilisateur(identifiant, motDePasse);
-            session.setAttribute("utilisateur", utilisateur);
-            session.setAttribute("userId", utilisateur.getId());
-            session.setAttribute("userRole", utilisateur.getRole());
+            SessionVendeur.etablir(session::setAttribute, utilisateur);
             return "redirect:/dashboard";
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", "Identifiants incorrects");

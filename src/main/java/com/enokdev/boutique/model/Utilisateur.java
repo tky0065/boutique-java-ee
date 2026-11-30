@@ -45,6 +45,14 @@ public class Utilisateur {
     @Column(name = "mot_de_passe", nullable = false)
     private String motDePasse;
 
+    /**
+     * Hachage BCrypt du code PIN de changement rapide de vendeur (issue #8 — F13).
+     * Optionnel : {@code null} tant que l'utilisateur n'a pas défini de PIN.
+     * Jamais stocké ni transmis en clair.
+     */
+    @Column(name = "pin_hash")
+    private String pinHash;
+
     public enum Sexe {
         HOMME,
         FEMME
