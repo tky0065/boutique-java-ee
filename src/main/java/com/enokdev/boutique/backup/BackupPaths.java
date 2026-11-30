@@ -41,7 +41,8 @@ public final class BackupPaths {
         if (jdbcUrl == null) {
             return Optional.empty();
         }
-        int marker = jdbcUrl.indexOf(FILE_MARKER);
+        // Recherche insensible à la casse (ASCII : les indices restent valides).
+        int marker = jdbcUrl.toLowerCase().indexOf(FILE_MARKER);
         if (marker < 0) {
             return Optional.empty();
         }

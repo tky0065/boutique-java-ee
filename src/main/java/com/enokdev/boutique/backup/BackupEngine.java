@@ -34,6 +34,7 @@ public final class BackupEngine {
     private final Clock clock;
     private final String baseName;
     private final Pattern backupPattern;
+    private final Pattern preRestorePattern;
 
     public BackupEngine(Path dbFile, Path backupDir, int retentionDays, Clock clock) {
         this.dbFile = dbFile;
@@ -46,6 +47,8 @@ public final class BackupEngine {
                 : name;
         this.backupPattern = Pattern.compile(
                 Pattern.quote(baseName) + "-(\\d{8})-(\\d{6})" + Pattern.quote(BackupPaths.DB_SUFFIX));
+        this.preRestorePattern = Pattern.compile(
+                Pattern.quote(baseName) + "-pre-restore-(\\d{8})-(\\d{6})" + Pattern.quote(BackupPaths.DB_SUFFIX));
     }
 
     public Path dbFile() {
@@ -81,17 +84,37 @@ public final class BackupEngine {
         if (!Files.exists(dbFile)) {
             return Optional.empty();
         }
+        Path tmp = null;
         try {
             Files.createDirectories(backupDir);
             Instant now = clock.instant();
             Path target = backupDir.resolve(backupFileName(now));
-            Path tmp = backupDir.resolve(target.getFileName().toString() + ".tmp");
+            tmp = backupDir.resolve(target.getFileName().toString() + ".tmp");
             Files.copy(dbFile, tmp, StandardCopyOption.REPLACE_EXISTING);
             move(tmp, target);
-            purge();
-            return Optional.of(toInfo(target));
+            tmp = null;
+            BackupInfo info = toInfo(target);
+            // La sauvegarde a réussi : une purge en échec ne doit pas la masquer
+            // ni empêcher les copies externe/cloud qui suivent (best-effort).
+            purgeQuietly();
+            return Optional.of(info);
         } catch (IOException e) {
+            if (tmp != null) {
+                try {
+                    Files.deleteIfExists(tmp);
+                } catch (IOException ignored) {
+                    // nettoyage best-effort du fichier temporaire
+                }
+            }
             throw new UncheckedIOException("Échec de la sauvegarde de " + dbFile, e);
+        }
+    }
+
+    private void purgeQuietly() {
+        try {
+            purge();
+        } catch (RuntimeException ignored) {
+            // La purge est best-effort : la sauvegarde elle-même a réussi.
         }
     }
 
@@ -121,25 +144,44 @@ public final class BackupEngine {
     }
 
     /**
-     * Supprime les sauvegardes dont la date est antérieure à
-     * {@code aujourd'hui - rétention}.
+     * Supprime les sauvegardes (horodatées <em>et</em> copies de pré-restauration)
+     * dont la date dépasse la rétention, c.-à-d. {@code date <= aujourd'hui -
+     * rétention}. Avec une rétention de 30 jours, on conserve les 30 derniers
+     * jours (aujourd'hui inclus) et on purge le 30ᵉ jour et au-delà.
      *
      * @return le nombre de fichiers supprimés
      */
     public int purge() {
+        if (!Files.isDirectory(backupDir)) {
+            return 0;
+        }
         LocalDate cutoff = LocalDate.now(clock).minusDays(retentionDays);
         int deleted = 0;
-        for (BackupInfo b : listBackups()) {
-            if (b.date().isBefore(cutoff)) {
-                try {
-                    Files.deleteIfExists(backupDir.resolve(b.fileName()));
+        try (var stream = Files.newDirectoryStream(backupDir)) {
+            for (Path p : stream) {
+                LocalDate date = dateOf(p.getFileName().toString());
+                if (date != null && !date.isAfter(cutoff)) {
+                    Files.deleteIfExists(p);
                     deleted++;
-                } catch (IOException e) {
-                    throw new UncheckedIOException("Impossible de purger " + b.fileName(), e);
                 }
             }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Impossible de purger " + backupDir, e);
         }
         return deleted;
+    }
+
+    /** Date encodée dans le nom d'une sauvegarde ou d'une copie pré-restauration, sinon null. */
+    private LocalDate dateOf(String fileName) {
+        Matcher m = backupPattern.matcher(fileName);
+        if (m.matches()) {
+            return LocalDate.parse(m.group(1), DateTimeFormatter.BASIC_ISO_DATE);
+        }
+        Matcher pr = preRestorePattern.matcher(fileName);
+        if (pr.matches()) {
+            return LocalDate.parse(pr.group(1), DateTimeFormatter.BASIC_ISO_DATE);
+        }
+        return null;
     }
 
     /**
@@ -190,7 +232,11 @@ public final class BackupEngine {
             if (parent != null) {
                 Files.createDirectories(parent);
             }
-            Files.copy(target, dbFile, StandardCopyOption.REPLACE_EXISTING);
+            // Restauration atomique : écrire à côté puis déplacer sur la base,
+            // afin qu'une interruption ne laisse pas une base à moitié écrasée.
+            Path tmp = dbFile.resolveSibling(dbFile.getFileName() + ".restore-tmp");
+            Files.copy(target, tmp, StandardCopyOption.REPLACE_EXISTING);
+            move(tmp, dbFile);
             return target.getFileName().toString();
         } catch (IOException e) {
             throw new UncheckedIOException("Échec de la restauration depuis " + target, e);
@@ -199,7 +245,12 @@ public final class BackupEngine {
 
     private Path resolveTarget(String fileNameOrNull, int indexOrNeg) {
         if (fileNameOrNull != null && !fileNameOrNull.isBlank()) {
-            Path candidate = backupDir.resolve(fileNameOrNull.trim());
+            String fn = fileNameOrNull.trim();
+            // Refuser toute traversée de chemin : un nom de sauvegarde simple seulement.
+            if (fn.contains("/") || fn.contains("\\") || fn.contains("..")) {
+                throw new IllegalArgumentException("Nom de sauvegarde invalide : " + fn);
+            }
+            Path candidate = backupDir.resolve(fn);
             if (!Files.exists(candidate)) {
                 throw new IllegalArgumentException("Sauvegarde introuvable : " + fileNameOrNull);
             }

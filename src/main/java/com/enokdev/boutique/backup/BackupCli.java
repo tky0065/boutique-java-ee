@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,8 +52,19 @@ public final class BackupCli {
             return 2;
         }
 
-        String dbUrl = orDefault(env.get("BOUTIQUE_DB_URL"), DEFAULT_DB_URL);
         String backupDir = env.get("BOUTIQUE_BACKUP_DIR");
+        // Option globale --dir <chemin> : restaurer depuis un autre dossier (ex.
+        // la copie USB) si le disque local est perdu.
+        if (args.length >= 2 && "--dir".equals(args[0])) {
+            backupDir = args[1];
+            args = Arrays.copyOfRange(args, 2, args.length);
+            if (args.length == 0) {
+                usage(out);
+                return 2;
+            }
+        }
+
+        String dbUrl = orDefault(env.get("BOUTIQUE_DB_URL"), DEFAULT_DB_URL);
         int retention = parseInt(env.get("BOUTIQUE_BACKUP_RETENTION_DAYS"), 30);
 
         Optional<BackupPaths> paths = BackupPaths.fromJdbcUrl(dbUrl, backupDir);
@@ -134,10 +146,12 @@ public final class BackupCli {
     private static void usage(PrintStream out) {
         out.println("Boutique - sauvegarde / restauration");
         out.println("Usage :");
-        out.println("  list                   liste les sauvegardes disponibles");
-        out.println("  restore <n>            restaure la sauvegarde numéro n");
-        out.println("  restore --file <nom>   restaure la sauvegarde par nom de fichier");
-        out.println("  backup                 crée une sauvegarde immédiate");
+        out.println("  [--dir <dossier>] list            liste les sauvegardes disponibles");
+        out.println("  [--dir <dossier>] restore <n>     restaure la sauvegarde numéro n");
+        out.println("  [--dir <dossier>] restore --file <nom>   restaure par nom de fichier");
+        out.println("  backup                            crée une sauvegarde immédiate");
+        out.println();
+        out.println("  --dir permet de restaurer depuis un autre dossier (ex. la copie USB).");
     }
 
     private static String orDefault(String value, String fallback) {

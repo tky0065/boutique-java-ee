@@ -2,6 +2,7 @@ package com.enokdev.boutique.backup;
 
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
@@ -9,11 +10,14 @@ import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
@@ -37,11 +41,15 @@ public class BackupService implements DisposableBean {
     private final Path externalDir;
     private final Path cloudDir;
     private final ConnectivityCheck connectivity;
+    /** Source de données H2, pour un CHECKPOINT avant copie (peut être nulle en test). */
+    private final DataSource dataSource;
 
     /** Constructeur Spring : construit le moteur à partir de la configuration. */
     @Autowired
-    public BackupService(Environment env, ConnectivityCheck connectivity) {
+    public BackupService(Environment env, ConnectivityCheck connectivity,
+                         ObjectProvider<DataSource> dataSourceProvider) {
         this.connectivity = connectivity;
+        this.dataSource = dataSourceProvider.getIfAvailable();
 
         boolean enabled = Boolean.parseBoolean(env.getProperty("backup.enabled", "true"));
         String dbUrl = env.getProperty("db.url");
@@ -68,12 +76,13 @@ public class BackupService implements DisposableBean {
         this.engine = built;
     }
 
-    /** Constructeur de test : moteur et dossiers fournis directement. */
+    /** Constructeur de test : moteur et dossiers fournis directement (pas de CHECKPOINT). */
     public BackupService(BackupEngine engine, Path externalDir, Path cloudDir, ConnectivityCheck connectivity) {
         this.engine = engine;
         this.externalDir = externalDir;
         this.cloudDir = cloudDir;
         this.connectivity = connectivity;
+        this.dataSource = null;
     }
 
     public boolean isActive() {
@@ -156,9 +165,34 @@ public class BackupService implements DisposableBean {
     // ---- Interne -----------------------------------------------------------
 
     private Optional<BackupInfo> performBackup() {
-        Optional<BackupInfo> info = engine.performBackup();
-        info.ifPresent(this::afterBackup);
-        return info;
+        // Une sauvegarde en échec ne doit jamais empêcher le démarrage, l'arrêt
+        // ou le fonctionnement de l'application : on log et on continue.
+        try {
+            checkpoint();
+            Optional<BackupInfo> info = engine.performBackup();
+            info.ifPresent(this::afterBackup);
+            return info;
+        } catch (RuntimeException e) {
+            log.error("Échec de la sauvegarde (ignoré) : {}", e.getMessage(), e);
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Force H2 à écrire sur disque toutes les modifications en attente avant la
+     * copie du fichier, afin que la sauvegarde soit cohérente (sans quoi un
+     * {@code .mv.db} copié à chaud pourrait être obsolète). Best-effort : en cas
+     * d'échec, la copie se poursuit quand même.
+     */
+    private void checkpoint() {
+        if (dataSource == null) {
+            return;
+        }
+        try (Connection c = dataSource.getConnection(); Statement s = c.createStatement()) {
+            s.execute("CHECKPOINT SYNC");
+        } catch (Exception e) {
+            log.warn("CHECKPOINT avant sauvegarde échoué (copie poursuivie) : {}", e.getMessage());
+        }
     }
 
     /** Copies externe et cloud, chacune best-effort et non bloquante. */
@@ -174,10 +208,14 @@ public class BackupService implements DisposableBean {
         }
 
         if (cloudDir != null) {
-            if (connectivity != null && connectivity.isOnline()) {
+            // Ne sonder le réseau que si le dossier cloud existe : évite une
+            // attente réseau inutile quand le cloud n'est pas disponible.
+            if (!Files.isDirectory(cloudDir)) {
+                log.info("Dossier cloud absent, copie cloud ignorée : {}", cloudDir);
+            } else if (connectivity != null && connectivity.isOnline()) {
                 copyTo(source, cloudDir, info.fileName(), "cloud");
             } else {
-                log.info("Hors-ligne ou cloud non disponible : copie cloud ignorée");
+                log.info("Hors-ligne : copie cloud ignorée");
             }
         }
     }

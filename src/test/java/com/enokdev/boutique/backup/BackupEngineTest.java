@@ -94,6 +94,46 @@ class BackupEngineTest {
     }
 
     @Test
+    void purge_valeurLimite_supprimeLe30eJourConserveLe29e(@TempDir Path dir) throws IOException {
+        Path backups = dir.resolve("backups");
+        Files.createDirectories(backups);
+        Path jour30 = backups.resolve(name(LocalDate.of(2026, 5, 16)));  // aujourd'hui - 30
+        Path jour29 = backups.resolve(name(LocalDate.of(2026, 5, 17)));  // aujourd'hui - 29
+        Files.write(jour30, "a".getBytes());
+        Files.write(jour29, "b".getBytes());
+        BackupEngine engine = engine(dir);
+
+        engine.purge();
+
+        assertFalse(Files.exists(jour30), "le 30e jour doit etre purge");
+        assertTrue(Files.exists(jour29), "le 29e jour doit etre conserve");
+    }
+
+    @Test
+    void purge_supprimeAussiLesCopiesPreRestaurationAnciennes(@TempDir Path dir) throws IOException {
+        Path backups = dir.resolve("backups");
+        Files.createDirectories(backups);
+        Path vieuxPre = backups.resolve("boutique-pre-restore-20260501-120000.mv.db"); // > 30 j
+        Path recentPre = backups.resolve("boutique-pre-restore-20260610-120000.mv.db"); // 5 j
+        Files.write(vieuxPre, "a".getBytes());
+        Files.write(recentPre, "b".getBytes());
+        BackupEngine engine = engine(dir);
+
+        engine.purge();
+
+        assertFalse(Files.exists(vieuxPre));
+        assertTrue(Files.exists(recentPre));
+    }
+
+    @Test
+    void restore_nomAvecTraverseeDeChemin_refuse(@TempDir Path dir) throws IOException {
+        writeDb(dir, "x".getBytes());
+        BackupEngine engine = engine(dir);
+        assertThrows(IllegalArgumentException.class, () -> engine.restore("../evil.mv.db", -1));
+        assertThrows(IllegalArgumentException.class, () -> engine.restore("sub/evil.mv.db", -1));
+    }
+
+    @Test
     void listBackups_triPlusRecentDAbord(@TempDir Path dir) throws IOException {
         Path backups = dir.resolve("backups");
         Files.createDirectories(backups);

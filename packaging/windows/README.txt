@@ -73,6 +73,14 @@ Pour installer en activant d'emblee le demarrage automatique :
    sauvegarde choisie.
 5. Relancez Boutique depuis le raccourci habituel.
 
+Note : la base courante n'est jamais perdue lors d'une
+restauration (une copie *-pre-restore-* est creee avant).
+Si le disque local est perdu, restaurez depuis la copie USB
+avec, en ligne de commande dans C:\Boutique :
+   jre\bin\java -cp "tomcat\webapps\ROOT\WEB-INF\classes" ^
+     com.enokdev.boutique.backup.BackupCli --dir "E:\Sauvegardes-Boutique" list
+puis la meme commande avec "restore <numero>".
+
 ------------------------------------------------------------
  DESINSTALLATION
 ------------------------------------------------------------

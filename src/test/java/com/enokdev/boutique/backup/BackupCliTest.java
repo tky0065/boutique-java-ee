@@ -78,6 +78,25 @@ class BackupCliTest {
     }
 
     @Test
+    void dir_permetDeListerDepuisUnAutreDossier(@TempDir Path dir) throws IOException {
+        seed(dir);
+        // Dossier alternatif (ex. copie USB) distinct du BOUTIQUE_BACKUP_DIR.
+        Path usb = dir.resolve("usb");
+        Files.createDirectories(usb);
+        Files.write(usb.resolve("boutique-20260520-120000.mv.db"), "USB".getBytes());
+
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        int code = BackupCli.run(new String[]{"--dir", usb.toString(), "list"}, env(dir),
+                new PrintStream(buffer, true, StandardCharsets.UTF_8));
+        String out = buffer.toString(StandardCharsets.UTF_8);
+
+        assertEquals(0, code);
+        assertTrue(out.contains("boutique-20260520-120000.mv.db"), out);
+        // Ne doit PAS lister les sauvegardes du dossier local.
+        assertTrue(!out.contains("boutique-20260610-120000.mv.db"), out);
+    }
+
+    @Test
     void backup_creeUneSauvegarde(@TempDir Path dir) throws IOException {
         seed(dir);
         int before = dir.resolve("backups").toFile().list().length;

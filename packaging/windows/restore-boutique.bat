@@ -56,12 +56,24 @@ set "CHOIX="
 set /p CHOIX="Numero de la sauvegarde a restaurer (Entree pour annuler) : "
 if "%CHOIX%"=="" (
     echo Restauration annulee.
+    call :cleanup
     pause
     exit /b 0
 )
 
+rem --- N'accepter qu'un numero (evite toute injection via set /p) ---
+echo %CHOIX%| findstr /r "^[0-9][0-9]*$" >nul
+if errorlevel 1 (
+    echo Saisie invalide : un numero est attendu.
+    call :cleanup
+    pause
+    exit /b 1
+)
+
 "%JAVA%" -cp "%CP%" com.enokdev.boutique.backup.BackupCli restore %CHOIX%
 set "RC=%ERRORLEVEL%"
+
+call :cleanup
 
 echo.
 if "%RC%"=="0" (
@@ -72,3 +84,8 @@ if "%RC%"=="0" (
 )
 pause
 exit /b %RC%
+
+rem --- Nettoyage du dossier temporaire d'extraction eventuel ---
+:cleanup
+if defined TMPDIR if exist "%TMPDIR%" rmdir /s /q "%TMPDIR%" >nul 2>&1
+goto :eof

@@ -42,9 +42,14 @@ public class SauvegardeController {
 
     @GetMapping
     public String index(Model model) {
-        model.addAttribute("backups", toRows(backupService.listBackups()));
         model.addAttribute("actif", backupService.isActive());
-        backupService.externalWarning().ifPresent(w -> model.addAttribute("warning", w));
+        try {
+            model.addAttribute("backups", toRows(backupService.listBackups()));
+            backupService.externalWarning().ifPresent(w -> model.addAttribute("warning", w));
+        } catch (RuntimeException e) {
+            model.addAttribute("backups", java.util.List.of());
+            model.addAttribute("error", "Impossible de lister les sauvegardes : " + e.getMessage());
+        }
         return "sauvegardes/sauvegardes";
     }
 
