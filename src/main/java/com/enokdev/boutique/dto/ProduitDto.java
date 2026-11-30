@@ -37,4 +37,8 @@ public class ProduitDto {
 
     @Min(value = 0, message = "Le seuil d'alerte doit être positif")
     private Integer seuilAlerte;
+
+    // Durée de garantie en mois (issue #17 — F2 SAV). Nullable / 0 = pas de garantie.
+    @Min(value = 0, message = "La durée de garantie doit être positive")
+    private Integer dureeGarantieMois;
 }

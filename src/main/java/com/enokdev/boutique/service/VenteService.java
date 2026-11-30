@@ -164,22 +164,18 @@ public class VenteService {
                 ligneVente.setQuantite(ligneDto.getQuantite());
                 ligneVente.setPrixUnitaire(produit.getPrixUnitaire());
                 ligneVente.setMontantTotal(produit.getPrixUnitaire().multiply(BigDecimal.valueOf(ligneDto.getQuantite())));
+                // Numéros de série saisis (optionnels, issue #17 — F2 SAV).
+                ligneVente.setNumerosSerie(
+                        NumeroSerieParser.parser(ligneDto.getNumerosSerieSaisie(), ligneDto.getQuantite()));
 
                 vente.addLigneVente(ligneVente);
                 montantTotal = montantTotal.add(ligneVente.getMontantTotal());
 
-                // Mise à jour du stock (le coût d'achat du produit est préservé)
+                // Mise à jour du stock. On repart du produit complet (via le mapper)
+                // pour ne perdre aucun champ au merge : coût d'achat, durée de
+                // garantie (issue #17), etc.
                 produit.setQuantiteStock(produit.getQuantiteStock() - ligneDto.getQuantite());
-                produitService.saveProduit(ProduitDto.builder()
-                                .id(produit.getId())
-                                .nom(produit.getNom())
-                                .description(produit.getDescription())
-                                .prixUnitaire(produit.getPrixUnitaire())
-                                .prixAchat(produit.getPrixAchat())
-                                .quantiteStock(produit.getQuantiteStock())
-                                .seuilAlerte(produit.getSeuilAlerte())
-
-                        .build());
+                produitService.saveProduit(produitMapper.toDto(produit));
             }
 
             vente.setMontantTotal(montantTotal);
@@ -283,21 +279,18 @@ public class VenteService {
                 nouvelleLigne.setQuantite(ligneDto.getQuantite());
                 nouvelleLigne.setPrixUnitaire(produit.getPrixUnitaire());
                 nouvelleLigne.setMontantTotal(produit.getPrixUnitaire().multiply(BigDecimal.valueOf(ligneDto.getQuantite())));
+                // Numéros de série saisis (optionnels, issue #17 — F2 SAV).
+                nouvelleLigne.setNumerosSerie(
+                        NumeroSerieParser.parser(ligneDto.getNumerosSerieSaisie(), ligneDto.getQuantite()));
 
                 vente.getLignesVente().add(nouvelleLigne);
                 montantTotal = montantTotal.add(nouvelleLigne.getMontantTotal());
 
-                // Mise à jour du stock (le coût d'achat du produit est préservé)
+                // Mise à jour du stock. On repart du produit complet (via le mapper)
+                // pour ne perdre aucun champ au merge : coût d'achat, durée de
+                // garantie (issue #17), etc.
                 produit.setQuantiteStock(produit.getQuantiteStock() - ligneDto.getQuantite());
-                produitService.saveProduit(ProduitDto.builder()
-                        .id(produit.getId())
-                        .nom(produit.getNom())
-                        .description(produit.getDescription())
-                        .prixUnitaire(produit.getPrixUnitaire())
-                        .prixAchat(produit.getPrixAchat())
-                        .quantiteStock(produit.getQuantiteStock())
-                        .seuilAlerte(produit.getSeuilAlerte())
-                        .build());
+                produitService.saveProduit(produitMapper.toDto(produit));
 
                 log.info("Stock mis à jour pour le produit {}: -{}", produit.getNom(), ligneDto.getQuantite());
             }
@@ -353,6 +346,13 @@ public class VenteService {
         dto.setQuantite(ligneVente.getQuantite());
         dto.setPrixUnitaire(ligneVente.getPrixUnitaire());
         dto.setMontantTotal(ligneVente.getMontantTotal());
+        // Numéros de série (issue #17 — F2 SAV) : liste pour l'affichage, texte
+        // (un par ligne) pour la relecture au formulaire d'édition.
+        List<String> numerosSerie = ligneVente.getNumerosSerie() != null
+                ? new ArrayList<>(ligneVente.getNumerosSerie())
+                : new ArrayList<>();
+        dto.setNumerosSerie(numerosSerie);
+        dto.setNumerosSerieSaisie(String.join("\n", numerosSerie));
         return dto;
     }
 

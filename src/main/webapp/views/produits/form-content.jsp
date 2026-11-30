@@ -71,6 +71,15 @@
                             </div>
                         </div>
 
+                        <!-- Durée de garantie (issue #17 — F2 SAV) -->
+                        <div class="mb-3">
+                            <label for="dureeGarantieMois" class="form-label">Durée de garantie (mois)</label>
+                            <input type="number" class="form-control" id="dureeGarantieMois"
+                                   name="dureeGarantieMois" min="0"
+                                   value="${produit.dureeGarantieMois}">
+                            <small class="text-muted">Laisser vide ou 0 si le produit n'a pas de garantie.</small>
+                        </div>
+
                         <!-- Boutons d'action -->
                         <div class="d-flex justify-content-end gap-2">
                             <a href="<c:url value='/produits/liste'/>" class="btn btn-secondary">

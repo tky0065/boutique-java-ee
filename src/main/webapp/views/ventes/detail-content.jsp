@@ -113,7 +113,19 @@
                                        value="${(ligne.prixUnitaire - (empty ligne.produit.prixAchat ? 0 : ligne.produit.prixAchat)) * ligne.quantite}"/>
                                 <c:set var="margeTotale" value="${margeTotale + margeLigne}"/>
                                 <tr>
-                                    <td>${ligne.produit.nom}</td>
+                                    <td>
+                                        ${ligne.produit.nom}
+                                        <%-- Numéros de série de la ligne (issue #17 — F2 SAV) --%>
+                                        <c:if test="${not empty ligne.numerosSerie}">
+                                            <div class="small text-muted mt-1">
+                                                <i class="bi bi-upc"></i>
+                                                N° série :
+                                                <c:forEach items="${ligne.numerosSerie}" var="ns" varStatus="s">
+                                                    <span class="badge bg-light text-dark border"><c:out value="${ns}"/></span>
+                                                </c:forEach>
+                                            </div>
+                                        </c:if>
+                                    </td>
                                     <td class="text-center">${ligne.quantite}</td>
                                     <td class="text-end">
                                         <fmt:formatNumber value="${ligne.prixUnitaire}" pattern="#,##0"/> FCFA
