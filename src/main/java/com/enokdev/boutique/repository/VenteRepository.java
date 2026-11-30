@@ -145,7 +145,7 @@ public class VenteRepository {
                                 "JOIN lv.vente v " +
                                 "WHERE v.dateVente BETWEEN :debut AND :fin " +
                                 "GROUP BY p.id, p.nom " +
-                                "ORDER BY SUM(lv.quantite) DESC",
+                                "ORDER BY SUM(lv.quantite) DESC, p.nom ASC",
                         Map.class)
                 .setParameter("debut", debutDateTime)
                 .setParameter("fin", finDateTime)

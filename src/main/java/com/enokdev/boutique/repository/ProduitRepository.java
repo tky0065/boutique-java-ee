@@ -57,6 +57,20 @@ public class ProduitRepository {
                 .getSingleResult();
     }
 
+    /**
+     * Produits en rupture (stock = 0) ou sous le seuil d'alerte (stock &lt;= seuil).
+     * Sert au rapport de pilotage (issue #18 — F11). Les produits en rupture avec
+     * un seuil non renseigné sont inclus grâce à la condition explicite {@code = 0}.
+     */
+    public List<Produit> findEnRuptureOuSousSeuil() {
+        return em.createQuery(
+                        "SELECT p FROM Produit p WHERE p.quantiteStock = 0 "
+                                + "OR (p.seuilAlerte IS NOT NULL AND p.quantiteStock <= p.seuilAlerte) "
+                                + "ORDER BY p.quantiteStock ASC, p.nom ASC",
+                        Produit.class)
+                .getResultList();
+    }
+
     public List<Produit> findByQuantiteStockLessThanOrEqualToSeuilAlerte() {
         return em.createQuery(
                         "SELECT p FROM Produit p WHERE p.quantiteStock <= p.seuilAlerte ORDER BY p.quantiteStock",
