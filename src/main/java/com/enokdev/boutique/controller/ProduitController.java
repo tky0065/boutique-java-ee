@@ -10,9 +10,12 @@ import com.enokdev.boutique.service.ProduitService;
 import com.enokdev.boutique.service.VenteService;
 import com.enokdev.boutique.utils.RequiredPermission;
 import com.enokdev.boutique.utils.RequiredRole;
+import com.google.gson.Gson;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,6 +23,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -172,5 +176,49 @@ public class ProduitController {
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    // --- API Caisse rapide (issue #13 — F5) -------------------------------
+    // Sérialisation Gson explicite (comme l'annuaire clients), pour ne pas
+    // dépendre d'un convertisseur de message JSON et pour maîtriser les champs
+    // exposés : la caisse ne reçoit jamais le coût d'achat (prixAchat).
+
+    private static final Gson GSON = new Gson();
+
+    /**
+     * Projection minimale d'un produit pour la caisse : juste ce qu'il faut pour
+     * ajouter une ligne. Exclut volontairement {@code prixAchat} (coût réservé au
+     * Gérant, cf. issue #18).
+     */
+    public record CaisseProduit(Long id, String nom, BigDecimal prixUnitaire, Integer quantiteStock) {
+        static CaisseProduit from(ProduitDto p) {
+            return new CaisseProduit(p.getId(), p.getNom(), p.getPrixUnitaire(), p.getQuantiteStock());
+        }
+    }
+
+    /**
+     * Autocomplétion clavier du champ de scan : recherche de produits par nom.
+     */
+    @GetMapping(value = "/api/recherche", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> rechercheApi(@RequestParam(name = "q", required = false) String q) {
+        List<CaisseProduit> res = produitService.rechercher(q, 10).stream()
+                .map(CaisseProduit::from)
+                .toList();
+        return ResponseEntity.ok(GSON.toJson(res));
+    }
+
+    /**
+     * Résolution d'un produit par identifiant = valeur encodée dans le code-barres
+     * (Code 128, issue #5). Scanné dans le champ caisse, l'id est envoyé ici et la
+     * ligne correspondante est ajoutée côté client. 404 si l'id est inconnu.
+     */
+    @GetMapping(value = "/api/produit/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> produitApi(@PathVariable(name = "id") Long id) {
+        return produitService.findById(id)
+                .map(p -> ResponseEntity.ok(GSON.toJson(CaisseProduit.from(p))))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("{\"error\":\"Produit introuvable\"}"));
     }
 }

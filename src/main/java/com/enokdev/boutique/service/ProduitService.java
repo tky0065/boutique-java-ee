@@ -88,6 +88,21 @@ public class ProduitService {
         return new PageResponse<>(produitDtos, page, size, total);
     }
 
+    /**
+     * Recherche produit pour la caisse rapide (issue #13 — F5) : par nom, insensible
+     * à la casse, bornée à {@code limit} résultats. Alimente l'autocomplétion clavier
+     * du champ de scan. Une requête vide ou blanche ne renvoie rien (pas de dump).
+     */
+    public List<ProduitDto> rechercher(String q, int limit) {
+        if (q == null || q.isBlank()) {
+            return List.of();
+        }
+        int max = limit <= 0 ? 10 : limit;
+        return produitRepository.findByNomContainingWithPagination(q.trim(), 0, max).stream()
+                .map(produitMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
     public void deleteProduit(Long id) {
         produitRepository.deleteById(id);
     }

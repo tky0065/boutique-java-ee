@@ -73,6 +73,31 @@
                         </button>
                     </div>
                     <div class="card-body">
+                        <!-- Caisse rapide : scan code-barres + recherche clavier (issue #13 — F5) -->
+                        <div class="mb-3 position-relative">
+                            <label for="caisseScan" class="form-label fw-bold">
+                                <i class="bi bi-upc-scan"></i> Scan / recherche produit
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+                                <input type="text" class="form-control" id="caisseScan" autocomplete="off"
+                                       inputmode="text"
+                                       placeholder="Scanner un code-barres ou taper un nom, puis Entrée">
+                            </div>
+                            <small class="text-muted d-block mt-1" id="caisseStatut"></small>
+                            <!-- Résultats de recherche produit -->
+                            <div id="caisseResultats" class="list-group position-absolute w-100 shadow"
+                                 style="z-index: 1056; display: none; max-height: 240px; overflow-y: auto;"></div>
+                        </div>
+                        <div class="alert alert-light border small py-2 mb-3" id="caisseAide">
+                            <i class="bi bi-keyboard"></i>
+                            <strong>Au clavier :</strong>
+                            scannez ou tapez un produit puis <kbd>Entrée</kbd> ;
+                            <kbd>↑</kbd>/<kbd>↓</kbd> pour choisir dans la liste ;
+                            <kbd>F2</kbd> champ scan · <kbd>F3</kbd> client ·
+                            <kbd>Ctrl</kbd>+<kbd>Entrée</kbd> valider la vente.
+                            Rescanner un produit augmente sa quantité ; le prix unitaire est modifiable (remise).
+                        </div>
                         <div class="table-responsive">
                             <table class="table" id="produitsTable">
                                 <thead>
@@ -166,15 +191,19 @@
                 <c:forEach items="${produits}" var="produit">
                     <option value="${produit.id}"
                             data-prix="${produit.prixUnitaire}"
-                            data-stock="${produit.quantiteStock}">
+                            data-stock="${produit.quantiteStock}"
+                            data-nom="${fn:escapeXml(produit.nom)}">
                             ${produit.nom} (Stock: ${produit.quantiteStock})
                     </option>
                 </c:forEach>
             </select>
         </td>
         <td>
+            <%-- Prix unitaire modifiable au clavier : sert aussi de remise (issue #13 — F5).
+                 La valeur saisie est le prix de vente réellement enregistré. --%>
             <input type="hidden" name="lignesVente[{index}].prixUnitaire" class="prix-unitaire-input">
-            <input type="text" class="form-control-plaintext prix-unitaire" readonly>
+            <input type="number" class="form-control prix-unitaire" min="0" step="1"
+                   style="max-width: 120px;" title="Prix unitaire (modifiable pour une remise)">
         </td>
         <td>
             <input type="number" class="form-control quantite"
@@ -279,6 +308,9 @@
         });
 
         quantiteInput.addEventListener('input', () => updateLigneTotal(row));
+        // Prix unitaire modifiable (remise au clavier) — issue #13 F5.
+        const prixInput = row.querySelector('.prix-unitaire');
+        if (prixInput) prixInput.addEventListener('input', () => updateLigneTotal(row));
         supprimerBtn.addEventListener('click', () => {
             row.remove();
             updateTotal();
@@ -513,5 +545,227 @@
     });
 
     majStatut();
+})();
+</script>
+
+<!-- Caisse rapide : scan code-barres + recherche produit au clavier (issue #13 — F5) -->
+<script>
+(function () {
+    const ctx = '${pageContext.request.contextPath}';
+    const scan = document.getElementById('caisseScan');
+    const resultats = document.getElementById('caisseResultats');
+    const statut = document.getElementById('caisseStatut');
+    if (!scan) return;
+
+    let debounce = null;
+    let reqSeq = 0;          // ignore les réponses obsolètes
+    let surbrillance = -1;   // index de l'élément surligné dans la liste
+
+    function statutMsg(html, cssClass) {
+        statut.className = 'd-block mt-1 ' + (cssClass || 'text-muted');
+        statut.innerHTML = html;
+    }
+
+    function cacherResultats() {
+        resultats.style.display = 'none';
+        resultats.innerHTML = '';
+        surbrillance = -1;
+    }
+
+    // Trouve la ligne déjà présente pour ce produit (pour cumuler la quantité).
+    function ligneExistante(produitId) {
+        const lignes = document.querySelectorAll('#produitsTable tbody tr');
+        for (const ligne of lignes) {
+            const select = ligne.querySelector('.produit-select');
+            if (select && String(select.value) === String(produitId)) return ligne;
+        }
+        return null;
+    }
+
+    // Garantit que le produit scanné existe comme option du <select> des lignes
+    // (cas rare : produit créé après le chargement de la page).
+    function assurerOption(produit) {
+        document.querySelectorAll('#produitsTable .produit-select').forEach(function (select) {
+            if (!select.querySelector('option[value="' + produit.id + '"]')) {
+                const opt = document.createElement('option');
+                opt.value = produit.id;
+                opt.dataset.prix = produit.prixUnitaire;
+                opt.dataset.stock = produit.quantiteStock;
+                opt.dataset.nom = produit.nom;
+                opt.textContent = produit.nom + ' (Stock: ' + produit.quantiteStock + ')';
+                select.appendChild(opt);
+            }
+        });
+    }
+
+    // Ajoute une ligne pour le produit, ou incrémente la quantité si déjà présent.
+    function ajouterOuIncrementer(produit) {
+        let ligne = ligneExistante(produit.id);
+        if (ligne) {
+            const q = ligne.querySelector('.quantite');
+            const courant = parseInt(q.value) || 0;
+            q.value = courant + 1;
+            updateLigneTotal(ligne);
+            statutMsg('<i class="bi bi-check-circle text-success"></i> '
+                + produit.nom + ' — quantité ' + q.value, 'text-success');
+        } else {
+            assurerOption(produit);
+            ligne = addNewLine({
+                produitId: String(produit.id),
+                prixUnitaire: produit.prixUnitaire,
+                quantite: 1,
+                index: indexProduit
+            });
+            indexProduit++;
+            const q = ligne.querySelector('.quantite');
+            if (produit.quantiteStock != null) q.max = produit.quantiteStock;
+            statutMsg('<i class="bi bi-check-circle text-success"></i> Ajouté : '
+                + produit.nom, 'text-success');
+        }
+        updateTotal();
+        scan.value = '';
+        cacherResultats();
+        scan.focus();
+    }
+
+    function choisirResultat(produit) { ajouterOuIncrementer(produit); }
+
+    function afficherResultats(produits) {
+        resultats.innerHTML = '';
+        surbrillance = -1;
+        if (!produits || produits.length === 0) { cacherResultats(); return; }
+        produits.forEach(function (p, i) {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'list-group-item list-group-item-action d-flex justify-content-between';
+            item.dataset.idx = i;
+            item.innerHTML = '<span>' + escapeHtml(p.nom) + '</span>'
+                + '<span class="text-muted">' + formatMoney(p.prixUnitaire)
+                + ' · Stock ' + p.quantiteStock + '</span>';
+            item.addEventListener('click', function () { choisirResultat(p); });
+            resultats.appendChild(item);
+        });
+        resultats._produits = produits;
+        resultats.style.display = 'block';
+    }
+
+    function escapeHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s == null ? '' : s;
+        return d.innerHTML;
+    }
+
+    function majSurbrillance(delta) {
+        const items = resultats.querySelectorAll('.list-group-item');
+        if (items.length === 0) return;
+        items.forEach(function (it) { it.classList.remove('active'); });
+        surbrillance = (surbrillance + delta + items.length) % items.length;
+        items[surbrillance].classList.add('active');
+        items[surbrillance].scrollIntoView({ block: 'nearest' });
+    }
+
+    function rechercher(terme) {
+        const seq = ++reqSeq;
+        fetch(ctx + '/produits/api/recherche?q=' + encodeURIComponent(terme), {
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (produits) {
+                if (seq !== reqSeq) return;
+                afficherResultats(produits);
+            })
+            .catch(cacherResultats);
+    }
+
+    // Scan : l'id (code-barres) est résolu côté serveur puis ajouté.
+    function resoudreParId(id) {
+        const seq = ++reqSeq;
+        fetch(ctx + '/produits/api/produit/' + encodeURIComponent(id), {
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(function (r) {
+                if (r.status === 404) return null;
+                return r.ok ? r.json() : null;
+            })
+            .then(function (produit) {
+                if (seq !== reqSeq) return;
+                if (produit) {
+                    ajouterOuIncrementer(produit);
+                } else {
+                    statutMsg('<i class="bi bi-exclamation-triangle text-danger"></i> '
+                        + 'Produit introuvable pour le code « ' + escapeHtml(id) + ' »', 'text-danger');
+                }
+            })
+            .catch(function () {
+                statutMsg('<i class="bi bi-exclamation-triangle text-danger"></i> '
+                    + 'Erreur de lecture du produit', 'text-danger');
+            });
+    }
+
+    scan.addEventListener('input', function () {
+        const terme = scan.value.trim();
+        clearTimeout(debounce);
+        // Un code-barres pur (chiffres) n'ouvre pas la liste : il sera résolu à Entrée.
+        if (terme.length < 2 || /^\d+$/.test(terme)) { cacherResultats(); return; }
+        debounce = setTimeout(function () { rechercher(terme); }, 200);
+    });
+
+    scan.addEventListener('keydown', function (e) {
+        const items = resultats.querySelectorAll('.list-group-item');
+        if (e.key === 'ArrowDown') { e.preventDefault(); majSurbrillance(1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); majSurbrillance(-1); return; }
+        if (e.key === 'Escape') { cacherResultats(); return; }
+        if (e.key === 'Enter') {
+            e.preventDefault(); // ne jamais soumettre le formulaire depuis ce champ
+            const terme = scan.value.trim();
+            if (!terme) return;
+            // 1) Un résultat de la liste est surligné -> on le choisit.
+            if (resultats.style.display === 'block' && surbrillance >= 0
+                && resultats._produits && resultats._produits[surbrillance]) {
+                choisirResultat(resultats._produits[surbrillance]);
+                return;
+            }
+            // 2) Code-barres (chiffres uniquement) -> résolution par id.
+            if (/^\d+$/.test(terme)) { resoudreParId(terme); return; }
+            // 3) Texte : on choisit le premier résultat disponible, sinon on cherche.
+            if (resultats._produits && resultats._produits.length > 0) {
+                choisirResultat(resultats._produits[0]);
+            } else {
+                rechercher(terme);
+            }
+        }
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!resultats.contains(e.target) && e.target !== scan) cacherResultats();
+    });
+
+    // Empêche Entrée (dans les champs quantité/prix des lignes) de soumettre la
+    // vente par accident ; renvoie plutôt le focus au champ de scan.
+    document.getElementById('produitsTable').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            scan.focus();
+            scan.select();
+        }
+    });
+
+    // Raccourcis globaux : F2 scan, F3 client, Ctrl+Entrée valider.
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'F2') { e.preventDefault(); scan.focus(); scan.select(); return; }
+        if (e.key === 'F3') {
+            e.preventDefault();
+            const c = document.getElementById('clientSearch');
+            if (c) { c.focus(); c.select(); }
+            return;
+        }
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            document.getElementById('venteForm').requestSubmit();
+        }
+    });
+
+    // Focus initial sur le champ de scan pour une saisie 100 % clavier.
+    window.addEventListener('DOMContentLoaded', function () { scan.focus(); });
 })();
 </script>
