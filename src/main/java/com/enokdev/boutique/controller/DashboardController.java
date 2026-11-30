@@ -3,6 +3,7 @@ package com.enokdev.boutique.controller;
 import com.enokdev.boutique.dto.ProduitDto;
 import com.enokdev.boutique.dto.VenteDto;
 import com.enokdev.boutique.dto.VenteResponse;
+import com.enokdev.boutique.model.Utilisateur;
 import com.enokdev.boutique.service.ProduitService;
 import com.enokdev.boutique.service.VenteService;
 import com.enokdev.boutique.service.LivraisonService;
@@ -183,8 +184,14 @@ public class DashboardController {
 
     @GetMapping("/alertes")
     @ResponseBody
-    public ResponseEntity<List<ProduitDto>> getAlertes() {
-        return ResponseEntity.ok(produitService.getProduitsSousSeuilAlerte());
+    public ResponseEntity<List<ProduitDto>> getAlertes(HttpSession session) {
+        List<ProduitDto> alertes = produitService.getProduitsSousSeuilAlerte();
+        // Le coût d'achat est réservé au Gérant (ADMIN) : le masquer pour les autres rôles
+        // afin qu'il ne fuite pas via ce JSON (liste d'alertes de stock, où il est inutile).
+        if (!Utilisateur.Role.ADMIN.equals(session.getAttribute("userRole"))) {
+            alertes.forEach(p -> p.setPrixAchat(null));
+        }
+        return ResponseEntity.ok(alertes);
     }
 
     @GetMapping("/refresh-stats")

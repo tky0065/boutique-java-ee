@@ -27,6 +27,10 @@ public class ProduitDto {
     @Min(value = 0, message = "Le prix unitaire doit être positif")
     private BigDecimal prixUnitaire;
 
+    // Coût d'achat : renseigné via les livraisons, non saisi sur le formulaire produit.
+    @Min(value = 0, message = "Le coût d'achat doit être positif")
+    private BigDecimal prixAchat;
+
     @NotNull(message = "La quantité en stock est obligatoire")
     @Min(value = 0, message = "La quantité en stock doit être positive")
     private Integer quantiteStock;

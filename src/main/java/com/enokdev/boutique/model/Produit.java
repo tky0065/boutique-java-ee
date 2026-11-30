@@ -26,6 +26,14 @@ public class Produit {
     @Column(name = "prix_unitaire", nullable = false)
     private BigDecimal prixUnitaire;
 
+    /**
+     * Coût d'achat unitaire du produit, renseigné/mis à jour via les livraisons.
+     * Nullable : un produit jamais livré n'a pas encore de coût d'achat connu.
+     * Sert au calcul de la marge (prix de vente - coût d'achat).
+     */
+    @Column(name = "prix_achat")
+    private BigDecimal prixAchat;
+
     @Column(nullable = false)
     private Integer quantiteStock;
 

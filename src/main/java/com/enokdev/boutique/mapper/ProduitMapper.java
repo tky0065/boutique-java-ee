@@ -17,6 +17,7 @@ public class ProduitMapper {
                 .nom(produit.getNom())
                 .description(produit.getDescription())
                 .prixUnitaire(produit.getPrixUnitaire())
+                .prixAchat(produit.getPrixAchat())
                 .quantiteStock(produit.getQuantiteStock())
                 .seuilAlerte(produit.getSeuilAlerte())
                 .build();
@@ -30,6 +31,7 @@ public class ProduitMapper {
                 .nom(dto.getNom())
                 .description(dto.getDescription())
                 .prixUnitaire(dto.getPrixUnitaire())
+                .prixAchat(dto.getPrixAchat())
                 .quantiteStock(dto.getQuantiteStock())
                 .seuilAlerte(dto.getSeuilAlerte())
                 .build();
@@ -45,5 +47,7 @@ public class ProduitMapper {
         produit.setPrixUnitaire(dto.getPrixUnitaire());
         produit.setQuantiteStock(dto.getQuantiteStock());
         produit.setSeuilAlerte(dto.getSeuilAlerte());
+        // prixAchat volontairement non modifié ici : le coût d'achat est géré
+        // uniquement via les livraisons, pas via le formulaire d'édition produit.
     }
 }

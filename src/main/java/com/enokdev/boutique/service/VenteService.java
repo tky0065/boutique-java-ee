@@ -99,13 +99,14 @@ public class VenteService {
                 vente.addLigneVente(ligneVente);
                 montantTotal = montantTotal.add(ligneVente.getMontantTotal());
 
-                // Mise à jour du stock
+                // Mise à jour du stock (le coût d'achat du produit est préservé)
                 produit.setQuantiteStock(produit.getQuantiteStock() - ligneDto.getQuantite());
                 produitService.saveProduit(ProduitDto.builder()
                                 .id(produit.getId())
                                 .nom(produit.getNom())
                                 .description(produit.getDescription())
                                 .prixUnitaire(produit.getPrixUnitaire())
+                                .prixAchat(produit.getPrixAchat())
                                 .quantiteStock(produit.getQuantiteStock())
                                 .seuilAlerte(produit.getSeuilAlerte())
 
@@ -192,13 +193,14 @@ public class VenteService {
                 vente.getLignesVente().add(nouvelleLigne);
                 montantTotal = montantTotal.add(nouvelleLigne.getMontantTotal());
 
-                // Mise à jour du stock
+                // Mise à jour du stock (le coût d'achat du produit est préservé)
                 produit.setQuantiteStock(produit.getQuantiteStock() - ligneDto.getQuantite());
                 produitService.saveProduit(ProduitDto.builder()
                         .id(produit.getId())
                         .nom(produit.getNom())
                         .description(produit.getDescription())
                         .prixUnitaire(produit.getPrixUnitaire())
+                        .prixAchat(produit.getPrixAchat())
                         .quantiteStock(produit.getQuantiteStock())
                         .seuilAlerte(produit.getSeuilAlerte())
                         .build());
@@ -279,6 +281,18 @@ public class VenteService {
         BigDecimal total = venteRepository.getTotalVentesParPeriode(debut, fin);
         log.info("Total des ventes pour la période {} - {} : {}", debut, fin, total);
         return total != null ? total : BigDecimal.ZERO;
+    }
+
+    /**
+     * Marge (bénéfice) réelle d'une période = somme sur les lignes de vente de
+     * (prix de vente - coût d'achat) * quantité. Information réservée au Gérant.
+     */
+    @Transactional(readOnly = true)
+    public BigDecimal calculerMargeParPeriode(LocalDateTime debut, LocalDateTime fin) {
+        BigDecimal marge = MargeCalculator.margePeriode(
+                venteRepository.findByDateVenteBetween(debut, fin));
+        log.info("Marge calculée pour la période {} - {} : {}", debut, fin, marge);
+        return marge;
     }
     private VenteResponse toVenteResponse(Vente vente) {
         VenteResponse response = new VenteResponse();
