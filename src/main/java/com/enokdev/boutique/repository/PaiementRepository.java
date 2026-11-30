@@ -7,6 +7,7 @@ import jakarta.persistence.TypedQuery;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -42,6 +43,21 @@ public class PaiementRepository {
         return em.createQuery("DELETE FROM Paiement p WHERE p.vente.id = :venteId")
                 .setParameter("venteId", venteId)
                 .executeUpdate();
+    }
+
+    /**
+     * Versements encaissés dans une plage de dates (bornes incluses), du plus
+     * ancien au plus récent. Base de la clôture de caisse journalière — rapport
+     * Z (issue #21 — F12) : encaissé du jour par moyen de paiement.
+     */
+    public List<Paiement> findByDatePaiementBetween(LocalDateTime debut, LocalDateTime fin) {
+        TypedQuery<Paiement> query = em.createQuery(
+                "SELECT p FROM Paiement p WHERE p.datePaiement BETWEEN :debut AND :fin " +
+                        "ORDER BY p.datePaiement ASC, p.id ASC",
+                Paiement.class);
+        query.setParameter("debut", debut);
+        query.setParameter("fin", fin);
+        return query.getResultList();
     }
 
     /** Somme des versements encaissés pour une vente (0 si aucun). */
