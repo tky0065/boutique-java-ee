@@ -550,6 +550,15 @@
     document.getElementById('ncAnnuler').addEventListener('click', function () {
         panneau.style.display = 'none';
     });
+    // Entrée dans les champs du nouveau client déclenche la création (tout au clavier).
+    [ncNom, ncTelephone].forEach(function (champ) {
+        champ.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('ncEnregistrer').click();
+            }
+        });
+    });
     document.getElementById('ncEnregistrer').addEventListener('click', function () {
         ncErreur.textContent = '';
         const nom = ncNom.value.trim();
@@ -765,6 +774,7 @@
         if (e.key === 'Escape') { cacherResultats(); return; }
         if (e.key === 'Enter') {
             e.preventDefault(); // ne jamais soumettre le formulaire depuis ce champ
+            clearTimeout(debounce); // annule une recherche en attente (liste obsolète)
             const terme = scan.value.trim();
             if (!terme) return;
             // 1) Un résultat de la liste est surligné -> on le choisit.
