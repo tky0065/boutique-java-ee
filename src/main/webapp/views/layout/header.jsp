@@ -22,6 +22,26 @@
 
         <!-- Navigation droite -->
         <div class="d-flex align-items-center gap-3">
+            <!-- Accessibilité : grands caractères / contraste renforcé (issue #12) -->
+            <div class="dropdown">
+                <button type="button" class="btn btn-outline-secondary" id="a11yMenuBtn"
+                        data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                        aria-expanded="false" aria-label="Options d'accessibilité" title="Accessibilité">
+                    <i class="bi bi-universal-access" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-sm p-3 a11y-menu" aria-labelledby="a11yMenuBtn">
+                    <h6 class="dropdown-header px-0">Accessibilité</h6>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="a11yLargeToggle">
+                        <label class="form-check-label" for="a11yLargeToggle">Grands caractères</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="a11yContrastToggle">
+                        <label class="form-check-label" for="a11yContrastToggle">Contraste renforcé</label>
+                    </div>
+                </div>
+            </div>
+
             <!-- Notifications -->
             <c:if test="${not empty produitsAlerte}">
                 <div class="dropdown">

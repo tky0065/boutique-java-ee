@@ -399,3 +399,70 @@ a:hover { color: var(--brand-800); }
 }
 .dropdown-item { border-radius: var(--radius-sm); padding: 0.5rem 0.7rem; }
 .dropdown-header { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: var(--fs-xs); letter-spacing: 0.04em; }
+
+/* ========================================================================== */
+/* Accessibilité — grands caractères & contraste renforcé (issue #12)         */
+/* -------------------------------------------------------------------------- */
+/* Deux modes pilotés par des attributs sur <html>, posés par a11y.js depuis  */
+/* la préférence mémorisée (localStorage, par poste). Les modes ne font que    */
+/* SURCHARGER les tokens du système de design : aucune page n'est restylée.    */
+/* ========================================================================== */
+
+/* --- Mode grands caractères ---------------------------------------------- */
+/* La taille de base (rem) de la racine est augmentée : toute l'UI dimensionnée
+   en rem — l'échelle typographique (--fs-*), l'espacement (--space-*) et les
+   composants Bootstrap — grandit proportionnellement. La mise en page conserve
+   donc ses proportions (pas de débordement dû à un texte seul agrandi). */
+html[data-a11y="large"] {
+    font-size: 118.75%;   /* 16px -> 19px */
+    --lh-base: 1.6;       /* un peu plus d'air entre les lignes */
+    --sidebar-width: 304px; /* 256 × 1.1875 : la barre latérale suit l'échelle */
+}
+
+/* --- Mode contraste renforcé --------------------------------------------- */
+/* On ne redéfinit QUE les tokens de couleur : encre plus foncée, texte
+   secondaire assombri (lisible), bordures et fonds plus tranchés. Tout ce qui
+   consomme ces tokens (texte, cartes, tableaux, champs, badges…) se renforce
+   automatiquement, sans règle par composant. */
+html[data-contrast="high"] {
+    --ink-900: #000000;
+    --ink-800: #0a110d;
+    --ink-700: #121b16;   /* texte courant quasi noir */
+    --muted:   #2b3430;   /* texte secondaire nettement assombri */
+    --faint:   #45504a;
+    --border:        #7b847e;   /* ≈3:1 sur blanc : bordures nettes */
+    --border-strong: #545d57;
+    --ground:      #ffffff;   /* fond app en blanc pur */
+    --surface:     #ffffff;
+    --surface-alt: #eceff0;
+
+    /* Marque assombrie : actions primaires et liens plus contrastés */
+    --brand-600: #064a34;
+    --brand-700: #05402d;
+    --brand-800: #03301f;
+
+    /* Alias Bootstrap recalculés sur les tokens renforcés */
+    --bs-body-color: var(--ink-700);
+    --bs-body-bg: var(--ground);
+    --bs-border-color: var(--border-strong);
+    --bs-secondary-color: var(--muted);
+    --bs-link-color: var(--brand-700);
+    --bs-link-hover-color: var(--brand-800);
+}
+
+/* Liens franchement soulignés et focus plus épais en contraste renforcé. */
+html[data-contrast="high"] a {
+    text-decoration-color: currentColor;
+}
+html[data-contrast="high"] :focus-visible {
+    outline-width: 3px;
+    outline-offset: 2px;
+}
+html[data-contrast="high"] .text-muted,
+html[data-contrast="high"] .form-control::placeholder {
+    color: var(--muted) !important;
+}
+
+/* --- Menu d'accessibilité dans l'en-tête --------------------------------- */
+.a11y-menu { min-width: 240px; }
+.a11y-menu .form-check-label { color: var(--ink-800); font-weight: 500; }
