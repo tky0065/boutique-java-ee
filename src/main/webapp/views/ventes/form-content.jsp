@@ -448,6 +448,7 @@
 
     let debounce = null;
     let reqSeq = 0; // Évite qu'une réponse tardive ne rouvre la liste après un choix.
+    let surbrillance = -1; // index de l'élément surligné (navigation clavier)
 
     function majStatut() {
         if (hiddenId.value) {
@@ -462,6 +463,16 @@
     function cacherResultats() {
         resultats.style.display = 'none';
         resultats.innerHTML = '';
+        surbrillance = -1;
+    }
+
+    function majSurbrillance(delta) {
+        const items = resultats.querySelectorAll('.list-group-item');
+        if (items.length === 0) return;
+        items.forEach(function (it) { it.classList.remove('active'); });
+        surbrillance = (surbrillance + delta + items.length) % items.length;
+        items[surbrillance].classList.add('active');
+        items[surbrillance].scrollIntoView({ block: 'nearest' });
     }
 
     function choisirClient(client) {
@@ -491,6 +502,8 @@
                     item.addEventListener('click', function () { choisirClient(client); });
                     resultats.appendChild(item);
                 });
+                resultats._clients = clients;
+                surbrillance = -1;
                 resultats.style.display = 'block';
             })
             .catch(cacherResultats);
@@ -504,6 +517,22 @@
         clearTimeout(debounce);
         if (terme.length < 2) { cacherResultats(); return; }
         debounce = setTimeout(function () { rechercher(terme); }, 250);
+    });
+
+    // Navigation clavier dans la liste des clients (choix 100 % clavier — F7/F5).
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); majSurbrillance(1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); majSurbrillance(-1); return; }
+        if (e.key === 'Escape') { cacherResultats(); return; }
+        if (e.key === 'Enter') {
+            // Entrée ne soumet jamais la vente depuis ce champ : elle choisit un
+            // client dans la liste si possible (sinon le texte reste "client de passage").
+            e.preventDefault();
+            if (resultats.style.display === 'block' && resultats._clients && resultats._clients.length > 0) {
+                const idx = surbrillance >= 0 ? surbrillance : 0;
+                choisirClient(resultats._clients[idx]);
+            }
+        }
     });
 
     document.addEventListener('click', function (e) {
@@ -599,16 +628,32 @@
     }
 
     // Ajoute une ligne pour le produit, ou incrémente la quantité si déjà présent.
+    // Ne vide pas le champ de scan : le vidage est fait par l'appelant au moment de
+    // l'action (Entrée/clic), pour ne pas effacer un 2e code déjà en cours de frappe.
     function ajouterOuIncrementer(produit) {
+        const nom = escapeHtml(produit.nom);
+        const stock = produit.quantiteStock;
         let ligne = ligneExistante(produit.id);
         if (ligne) {
             const q = ligne.querySelector('.quantite');
             const courant = parseInt(q.value) || 0;
+            if (stock != null && courant + 1 > stock) {
+                statutMsg('<i class="bi bi-exclamation-triangle text-danger"></i> '
+                    + nom + ' — stock insuffisant (max ' + stock + ')', 'text-danger');
+                scan.focus();
+                return;
+            }
             q.value = courant + 1;
             updateLigneTotal(ligne);
             statutMsg('<i class="bi bi-check-circle text-success"></i> '
-                + produit.nom + ' — quantité ' + q.value, 'text-success');
+                + nom + ' — quantité ' + q.value, 'text-success');
         } else {
+            if (stock != null && stock < 1) {
+                statutMsg('<i class="bi bi-exclamation-triangle text-danger"></i> '
+                    + nom + ' — en rupture de stock', 'text-danger');
+                scan.focus();
+                return;
+            }
             assurerOption(produit);
             ligne = addNewLine({
                 produitId: String(produit.id),
@@ -618,13 +663,10 @@
             });
             indexProduit++;
             const q = ligne.querySelector('.quantite');
-            if (produit.quantiteStock != null) q.max = produit.quantiteStock;
-            statutMsg('<i class="bi bi-check-circle text-success"></i> Ajouté : '
-                + produit.nom, 'text-success');
+            if (stock != null) q.max = stock;
+            statutMsg('<i class="bi bi-check-circle text-success"></i> Ajouté : ' + nom, 'text-success');
         }
         updateTotal();
-        scan.value = '';
-        cacherResultats();
         scan.focus();
     }
 
@@ -642,7 +684,11 @@
             item.innerHTML = '<span>' + escapeHtml(p.nom) + '</span>'
                 + '<span class="text-muted">' + formatMoney(p.prixUnitaire)
                 + ' · Stock ' + p.quantiteStock + '</span>';
-            item.addEventListener('click', function () { choisirResultat(p); });
+            item.addEventListener('click', function () {
+                scan.value = '';
+                cacherResultats();
+                choisirResultat(p);
+            });
             resultats.appendChild(item);
         });
         resultats._produits = produits;
@@ -677,9 +723,10 @@
             .catch(cacherResultats);
     }
 
-    // Scan : l'id (code-barres) est résolu côté serveur puis ajouté.
+    // Scan : l'id (code-barres) est résolu côté serveur puis ajouté. Chaque scan
+    // est indépendant : on n'applique PAS la logique d'obsolescence (reqSeq) ici,
+    // sinon des scans rapides en rafale seraient silencieusement perdus.
     function resoudreParId(id) {
-        const seq = ++reqSeq;
         fetch(ctx + '/produits/api/produit/' + encodeURIComponent(id), {
             headers: { 'Accept': 'application/json' }
         })
@@ -688,17 +735,18 @@
                 return r.ok ? r.json() : null;
             })
             .then(function (produit) {
-                if (seq !== reqSeq) return;
                 if (produit) {
                     ajouterOuIncrementer(produit);
                 } else {
                     statutMsg('<i class="bi bi-exclamation-triangle text-danger"></i> '
                         + 'Produit introuvable pour le code « ' + escapeHtml(id) + ' »', 'text-danger');
+                    scan.focus();
                 }
             })
             .catch(function () {
                 statutMsg('<i class="bi bi-exclamation-triangle text-danger"></i> '
                     + 'Erreur de lecture du produit', 'text-danger');
+                scan.focus();
             });
     }
 
@@ -722,14 +770,23 @@
             // 1) Un résultat de la liste est surligné -> on le choisit.
             if (resultats.style.display === 'block' && surbrillance >= 0
                 && resultats._produits && resultats._produits[surbrillance]) {
-                choisirResultat(resultats._produits[surbrillance]);
+                const p = resultats._produits[surbrillance];
+                scan.value = ''; cacherResultats();
+                choisirResultat(p);
                 return;
             }
-            // 2) Code-barres (chiffres uniquement) -> résolution par id.
-            if (/^\d+$/.test(terme)) { resoudreParId(terme); return; }
+            // 2) Code-barres (chiffres uniquement) -> résolution par id. On vide le
+            //    champ TOUT DE SUITE pour qu'un scan suivant reparte d'un champ propre.
+            if (/^\d+$/.test(terme)) {
+                scan.value = ''; cacherResultats();
+                resoudreParId(terme);
+                return;
+            }
             // 3) Texte : on choisit le premier résultat disponible, sinon on cherche.
             if (resultats._produits && resultats._produits.length > 0) {
-                choisirResultat(resultats._produits[0]);
+                const p = resultats._produits[0];
+                scan.value = ''; cacherResultats();
+                choisirResultat(p);
             } else {
                 rechercher(terme);
             }
@@ -749,6 +806,18 @@
             scan.select();
         }
     });
+
+    // Garde-fou : aucune touche Entrée sur un champ texte ne soumet la vente par
+    // accident (ex. champ client, montant payé). Seul Ctrl/Cmd+Entrée valide.
+    const venteForm = document.getElementById('venteForm');
+    if (venteForm) {
+        venteForm.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey
+                && e.target && e.target.tagName === 'INPUT') {
+                e.preventDefault();
+            }
+        });
+    }
 
     // Raccourcis globaux : F2 scan, F3 client, Ctrl+Entrée valider.
     document.addEventListener('keydown', function (e) {

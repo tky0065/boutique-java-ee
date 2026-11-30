@@ -74,6 +74,24 @@ public class VenteService {
         }
     }
 
+    /**
+     * Prix de vente effectif d'une ligne (issue #13 — F5, remise au clavier).
+     *
+     * <p>À la caisse, le prix unitaire est modifiable pour appliquer une remise.
+     * On respecte le prix soumis, borné à [0, prix catalogue] : une remise ne peut
+     * que diminuer le prix (jamais le majorer au-delà du tarif), et reste positive.
+     * {@code null} ou absence de valeur => prix catalogue (aucune remise).</p>
+     */
+    static BigDecimal prixLigneEffectif(BigDecimal demande, BigDecimal catalogue) {
+        if (demande == null) {
+            return catalogue;
+        }
+        if (demande.signum() < 0) {
+            return BigDecimal.ZERO;
+        }
+        return demande.compareTo(catalogue) > 0 ? catalogue : demande;
+    }
+
     /** Borne le montant versé à [0, total] ; {@code null} => total (payé comptant). */
     private static BigDecimal bornerMontantVerse(BigDecimal demande, BigDecimal total) {
         if (demande == null) {
@@ -158,12 +176,15 @@ public class VenteService {
                     throw new IllegalStateException("Stock insuffisant pour le produit: " + produit.getNom());
                 }
 
-                // Création de la ligne de vente
+                // Création de la ligne de vente. Le prix unitaire soumis (remise
+                // éventuelle saisie à la caisse — issue #13) est respecté, borné à
+                // [0, prix catalogue].
+                BigDecimal prixUnitaire = prixLigneEffectif(ligneDto.getPrixUnitaire(), produit.getPrixUnitaire());
                 LigneVente ligneVente = new LigneVente();
                 ligneVente.setProduit(produit);
                 ligneVente.setQuantite(ligneDto.getQuantite());
-                ligneVente.setPrixUnitaire(produit.getPrixUnitaire());
-                ligneVente.setMontantTotal(produit.getPrixUnitaire().multiply(BigDecimal.valueOf(ligneDto.getQuantite())));
+                ligneVente.setPrixUnitaire(prixUnitaire);
+                ligneVente.setMontantTotal(prixUnitaire.multiply(BigDecimal.valueOf(ligneDto.getQuantite())));
 
                 vente.addLigneVente(ligneVente);
                 montantTotal = montantTotal.add(ligneVente.getMontantTotal());
@@ -276,13 +297,15 @@ public class VenteService {
                     throw new IllegalStateException("Stock insuffisant pour le produit: " + produit.getNom());
                 }
 
-                // Création de la nouvelle ligne
+                // Création de la nouvelle ligne. Prix unitaire soumis respecté
+                // (remise éventuelle — issue #13), borné à [0, prix catalogue].
+                BigDecimal prixUnitaire = prixLigneEffectif(ligneDto.getPrixUnitaire(), produit.getPrixUnitaire());
                 LigneVente nouvelleLigne = new LigneVente();
                 nouvelleLigne.setProduit(produit);
                 nouvelleLigne.setVente(vente);
                 nouvelleLigne.setQuantite(ligneDto.getQuantite());
-                nouvelleLigne.setPrixUnitaire(produit.getPrixUnitaire());
-                nouvelleLigne.setMontantTotal(produit.getPrixUnitaire().multiply(BigDecimal.valueOf(ligneDto.getQuantite())));
+                nouvelleLigne.setPrixUnitaire(prixUnitaire);
+                nouvelleLigne.setMontantTotal(prixUnitaire.multiply(BigDecimal.valueOf(ligneDto.getQuantite())));
 
                 vente.getLignesVente().add(nouvelleLigne);
                 montantTotal = montantTotal.add(nouvelleLigne.getMontantTotal());
