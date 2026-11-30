@@ -1,0 +1,75 @@
+{
+  "$schema": "impeccable/design-system@1",
+  "name": "Gestion Boutique — Le comptoir",
+  "mode": "operate",
+  "theme": "light",
+  "source": {
+    "tokens": "src/main/webapp/resources/css/theme.css",
+    "shell": "src/main/webapp/resources/css/dashboard.css",
+    "auth": "src/main/webapp/resources/css/auth.css"
+  },
+  "color": {
+    "strategy": "restrained",
+    "brand": {
+      "50": "#e8f4ef",
+      "100": "#cfe8de",
+      "200": "#a6d4c2",
+      "300": "#6fbca0",
+      "400": "#3a9e7d",
+      "500": "#138060",
+      "600": "#0b6e50",
+      "700": "#085a41",
+      "800": "#06432f"
+    },
+    "ink": { "900": "#16231f", "800": "#22322c", "700": "#34423d" },
+    "neutral": {
+      "muted": "#647069",
+      "faint": "#8a948e",
+      "border": "#e2e8e4",
+      "borderStrong": "#cfd8d2",
+      "ground": "#f5f8f6",
+      "surface": "#ffffff",
+      "surfaceAlt": "#f0f4f1"
+    },
+    "state": {
+      "success": { "base": "#1c7d54", "bg": "#e5f3ec", "ink": "#0f5e3d" },
+      "warning": { "base": "#b4760a", "bg": "#fbf0db", "ink": "#8a5a00" },
+      "danger":  { "base": "#c23b2e", "bg": "#fbe7e4", "ink": "#9a2a20" },
+      "info":    { "base": "#1d6f91", "bg": "#e3f0f5", "ink": "#155369" }
+    }
+  },
+  "typography": {
+    "fontSans": "\"Segoe UI\", system-ui, -apple-system, Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif",
+    "scaleRem": { "xs": 0.78, "sm": 0.875, "base": 1, "lg": 1.125, "xl": 1.375, "2xl": 1.75, "3xl": 2.25 },
+    "lineHeight": { "tight": 1.2, "base": 1.55 },
+    "headingWeight": 600,
+    "trackingDisplay": "-0.02em"
+  },
+  "spacingRem": { "1": 0.25, "2": 0.5, "3": 0.75, "4": 1, "5": 1.5, "6": 2, "7": 3 },
+  "radius": { "sm": "6px", "base": "10px", "lg": "16px", "pill": "999px" },
+  "shadow": {
+    "sm": "0 1px 2px rgba(22,35,31,0.06), 0 1px 1px rgba(22,35,31,0.04)",
+    "md": "0 4px 12px rgba(22,35,31,0.08)",
+    "lg": "0 16px 40px rgba(22,35,31,0.12)",
+    "ring": "0 0 0 0.2rem rgba(11,110,80,0.20)"
+  },
+  "shell": { "sidebarWidth": "256px", "headerHeight": "68px" },
+  "signatureMove": "Rail vertical de marque sur l'élément de navigation actif de la barre latérale.",
+  "components": [
+    "btn-primary", "btn-secondary", "btn-light", "btn-outline-primary",
+    "btn-danger", "btn-outline-secondary",
+    "form-control", "form-select", "form-label", "input-group-text",
+    "card", "card-interactive",
+    "table", "table-card",
+    "status-badge (is-success|is-warning|is-danger|is-info|is-neutral)",
+    "alert (success|danger|warning|info)",
+    "dropdown-menu",
+    "sidebar", "header", "footer", "page-header", "auth-shell"
+  ],
+  "conventions": {
+    "language": "fr",
+    "currency": "XOF / FCFA, no decimals, right-aligned (.amount/.num)",
+    "icons": "Bootstrap Icons (bi bi-*), served locally",
+    "cdn": "none — all resources served from /resources"
+  }
+}
