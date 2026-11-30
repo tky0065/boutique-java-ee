@@ -147,7 +147,7 @@
                             <div class="row align-items-center">
                                 <div class="col mr-2">
                                     <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                        Bénéfice estimé
+                                        Marge (bénéfice)
                                     </div>
                                     <div class="h5 mb-0 font-weight-bold" data-stat="benefice">
                                         <fmt:formatNumber value="${stats.benefice}" pattern="#,##0"/> FCFA

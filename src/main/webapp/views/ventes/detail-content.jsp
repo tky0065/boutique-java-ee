@@ -67,10 +67,18 @@
                                 <th class="text-center">Quantité</th>
                                 <th class="text-end">Prix unitaire</th>
                                 <th class="text-end">Total</th>
+                                <%-- Marge : réservée au Gérant (ADMIN) --%>
+                                <c:if test="${sessionScope.userRole == 'ADMIN'}">
+                                    <th class="text-end">Marge</th>
+                                </c:if>
                             </tr>
                             </thead>
                             <tbody>
+                            <c:set var="margeTotale" value="${0}"/>
                             <c:forEach items="${vente.lignesVente}" var="ligne">
+                                <c:set var="margeLigne"
+                                       value="${(ligne.prixUnitaire - (empty ligne.produit.prixAchat ? 0 : ligne.produit.prixAchat)) * ligne.quantite}"/>
+                                <c:set var="margeTotale" value="${margeTotale + margeLigne}"/>
                                 <tr>
                                     <td>${ligne.produit.nom}</td>
                                     <td class="text-center">${ligne.quantite}</td>
@@ -80,6 +88,11 @@
                                     <td class="text-end">
                                         <fmt:formatNumber value="${ligne.montantTotal}" pattern="#,##0"/> FCFA
                                     </td>
+                                    <c:if test="${sessionScope.userRole == 'ADMIN'}">
+                                        <td class="text-end ${margeLigne >= 0 ? 'text-success' : 'text-danger'}">
+                                            <fmt:formatNumber value="${margeLigne}" pattern="#,##0"/> FCFA
+                                        </td>
+                                    </c:if>
                                 </tr>
                             </c:forEach>
                             </tbody>
@@ -89,6 +102,11 @@
                                 <td class="text-end fw-bold">
                                     <fmt:formatNumber value="${vente.montantTotal}" pattern="#,##0"/> FCFA
                                 </td>
+                                <c:if test="${sessionScope.userRole == 'ADMIN'}">
+                                    <td class="text-end fw-bold ${margeTotale >= 0 ? 'text-success' : 'text-danger'}">
+                                        <fmt:formatNumber value="${margeTotale}" pattern="#,##0"/> FCFA
+                                    </td>
+                                </c:if>
                             </tr>
                             </tfoot>
                         </table>

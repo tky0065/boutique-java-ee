@@ -39,6 +39,32 @@
                                 <fmt:formatNumber value="${produit.prixUnitaire}" pattern="#,##0"/> FCFA
                             </td>
                         </tr>
+                        <%-- Coût d'achat et marge : réservés au Gérant (ADMIN) --%>
+                        <c:if test="${sessionScope.userRole == 'ADMIN'}">
+                            <tr>
+                                <th>Coût d'achat :</th>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${not empty produit.prixAchat}">
+                                            <fmt:formatNumber value="${produit.prixAchat}" pattern="#,##0"/> FCFA
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="text-muted">Non renseigné</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Marge unitaire :</th>
+                                <td>
+                                    <c:set var="margeUnitaire"
+                                           value="${produit.prixUnitaire - (empty produit.prixAchat ? 0 : produit.prixAchat)}"/>
+                                    <span class="badge ${margeUnitaire >= 0 ? 'bg-success' : 'bg-danger'} fs-6">
+                                        <fmt:formatNumber value="${margeUnitaire}" pattern="#,##0"/> FCFA
+                                    </span>
+                                </td>
+                            </tr>
+                        </c:if>
                         <tr>
                             <th>Quantité en stock :</th>
                             <td>

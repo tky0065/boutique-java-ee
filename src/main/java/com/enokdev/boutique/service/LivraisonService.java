@@ -112,6 +112,9 @@ public class LivraisonService {
                 livraison.getLignesLivraison().add(ligneLivraison);
                 montantTotal = montantTotal.add(ligneLivraison.getMontantTotal());
 
+                // Mise à jour du coût d'achat du produit (prix unitaire de la livraison)
+                produit.setPrixAchat(ligneDto.getPrixUnitaire());
+
                 // Mise à jour du stock
                 produit.setQuantiteStock(produit.getQuantiteStock() + ligneDto.getQuantite());
                 produitService.saveProduit(ProduitDto.builder()
@@ -119,6 +122,7 @@ public class LivraisonService {
                         .nom(produit.getNom())
                         .description(produit.getDescription())
                         .prixUnitaire(produit.getPrixUnitaire())
+                        .prixAchat(produit.getPrixAchat())
                         .quantiteStock(produit.getQuantiteStock())
                         .seuilAlerte(produit.getSeuilAlerte())
                         .build());
@@ -193,6 +197,9 @@ public class LivraisonService {
                 livraison.getLignesLivraison().add(nouvelleLigne);
                 montantTotal = montantTotal.add(nouvelleLigne.getMontantTotal());
 
+                // Mise à jour du coût d'achat du produit (prix unitaire de la livraison)
+                produit.setPrixAchat(ligneDto.getPrixUnitaire());
+
                 // Mise à jour du stock avec la nouvelle quantité
                 produit.setQuantiteStock(produit.getQuantiteStock() + ligneDto.getQuantite());
                 produitService.saveProduit(ProduitDto.builder()
@@ -200,6 +207,7 @@ public class LivraisonService {
                         .nom(produit.getNom())
                         .description(produit.getDescription())
                         .prixUnitaire(produit.getPrixUnitaire())
+                        .prixAchat(produit.getPrixAchat())
                         .quantiteStock(produit.getQuantiteStock())
                         .seuilAlerte(produit.getSeuilAlerte())
                         .build());

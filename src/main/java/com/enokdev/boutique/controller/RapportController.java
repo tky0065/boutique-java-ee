@@ -2,8 +2,10 @@ package com.enokdev.boutique.controller;
 
 
 import com.enokdev.boutique.dto.VenteResponse;
+import com.enokdev.boutique.model.Utilisateur;
 import com.enokdev.boutique.service.ProduitService;
 import com.enokdev.boutique.service.VenteService;
+import com.enokdev.boutique.utils.RequiredRole;
 import com.google.gson.Gson;
 import com.itextpdf.text.*;
 import com.itextpdf.text.Font;
@@ -37,6 +39,8 @@ import java.time.LocalDateTime;
 @RequestMapping("/rapports")
 @RequiredArgsConstructor
 @CrossOrigin("*")
+// La marge (bénéfice) est réservée au Gérant : tout l'écran Rapports est restreint à l'ADMIN.
+@RequiredRole(Utilisateur.Role.ADMIN)
 public class RapportController {
 
     private final VenteService venteService;
@@ -495,10 +499,11 @@ public class RapportController {
             stats.put("valeurStock", valeurStock != null ? valeurStock : BigDecimal.ZERO);
             log.info("Valeur du stock: {}", valeurStock);
 
-            // Bénéfice estimé (30% de marge)
-            BigDecimal benefice = ca != null ? ca.multiply(new BigDecimal("0.3")) : BigDecimal.ZERO;
-            stats.put("benefice", benefice);
-            log.info("Bénéfice estimé: {}", benefice);
+            // Marge réelle = somme (prix de vente - coût d'achat) * quantité sur la période.
+            // Information réservée au Gérant (ADMIN) — l'accès à /rapports l'est déjà.
+            BigDecimal benefice = venteService.calculerMargeParPeriode(debut, fin);
+            stats.put("benefice", benefice != null ? benefice : BigDecimal.ZERO);
+            log.info("Marge (bénéfice) calculée: {}", benefice);
 
         } catch (Exception e) {
             log.error("Erreur lors du calcul des statistiques", e);

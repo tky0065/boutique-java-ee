@@ -74,6 +74,9 @@ public class ProduitController {
         }
 
         try {
+            // Le coût d'achat est renseigné uniquement via les livraisons, jamais au
+            // moment de la création : on ignore toute valeur transmise par le formulaire.
+            produitDto.setPrixAchat(null);
             produitService.saveProduit(produitDto);
             redirectAttributes.addFlashAttribute("success", "Produit ajouté avec succès");
         } catch (Exception e) {
