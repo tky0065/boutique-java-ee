@@ -6,6 +6,7 @@ import com.enokdev.boutique.dto.VenteDto;
 import com.enokdev.boutique.dto.VenteResponse;
 import com.enokdev.boutique.model.MoyenPaiement;
 import com.enokdev.boutique.model.Utilisateur;
+import com.enokdev.boutique.service.FacturePartage;
 import com.enokdev.boutique.service.PaiementService;
 import com.enokdev.boutique.service.ProduitService;
 import com.enokdev.boutique.service.TicketService;
@@ -27,9 +28,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 
 @Controller
@@ -109,13 +112,39 @@ public class VenteController {
     @GetMapping("/{id}")
     public String detailVente(@PathVariable(name = "id") Long id, Model model) {
         try {
-            model.addAttribute("vente", venteService.getVenteById(id));
+            VenteResponse vente = venteService.getVenteById(id);
+            model.addAttribute("vente", vente);
+
+            // Facture PDF partageable (issue #14 — F6) : lien WhatsApp pré-rempli
+            // (récapitulatif de la facture, texte encodé côté serveur). Rien n'est
+            // envoyé : la vue ouvre simplement wa.me dans un nouvel onglet. Le PDF
+            // lui-même se partage via le bouton de téléchargement puis le partage
+            // natif de WhatsApp (l'endpoint PDF est protégé par la session).
+            model.addAttribute("whatsappUrl", construireLienWhatsapp(vente));
+
             log.info("Détails de la vente ID: {}", id);
-            log.info("Récupération des lignes de vente pour la vente ID: {}", venteService.getVenteById(id));
             return "ventes/detail";
         } catch (Exception e) {
+            log.error("Erreur lors de l'affichage du détail de la vente ID: {}", id, e);
             return "redirect:/ventes";
         }
+    }
+
+    /**
+     * Lien {@code https://wa.me/...} pré-rempli pour partager la facture
+     * (issue #14 — F6), délégué à {@link FacturePartage}.
+     */
+    private String construireLienWhatsapp(VenteResponse vente) {
+        String numero = vente.getNumeroFacture() != null && !vente.getNumeroFacture().isBlank()
+                ? vente.getNumeroFacture()
+                : "#" + vente.getId();
+        NumberFormat nf = NumberFormat.getNumberInstance(Locale.FRENCH);
+        nf.setMaximumFractionDigits(0);
+        String total = (vente.getMontantTotal() != null ? nf.format(vente.getMontantTotal()) : "0")
+                .replace(' ', ' ').replace(' ', ' ') + " FCFA";
+
+        return FacturePartage.lienWhatsapp("BOUTIQUE", numero, total,
+                vente.getStatutLibelle(), vente.getClientTelephone());
     }
 
     @GetMapping("/ticket/{id}")
