@@ -1,0 +1,4 @@
+# Les scripts d'installation Windows doivent conserver les fins de ligne CRLF
+packaging/windows/*.bat text eol=crlf
+packaging/windows/*.vbs text eol=crlf
+packaging/windows/*.txt text eol=crlf
