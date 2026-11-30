@@ -37,6 +37,15 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Base de données H2 (fichier embarqué, généré à l'exécution) ###
+/data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+### Ancien volume Docker MySQL (obsolète) ###
+/volume-data/
 ### maven wrapper ###
 .mvn/wrapper/maven-wrapper.jar
 .mvn/wrapper/maven-wrapper.properties
