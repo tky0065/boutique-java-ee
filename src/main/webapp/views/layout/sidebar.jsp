@@ -96,6 +96,15 @@
                     </a>
                 </li>
             </c:if>
+            <%-- Menu Clôture de caisse / rapport Z (ADMIN) — issue #21 F12 --%>
+            <c:if test="${sessionScope.userRole == 'ADMIN'}">
+                <li class="nav-item">
+                    <a href="<c:url value='/cloture'/>"
+                       class="nav-link ${pageContext.request.requestURI.contains('/cloture') ? 'active' : ''}">
+                        <i class="bi bi-cash-coin"></i> Clôture de caisse
+                    </a>
+                </li>
+            </c:if>
             <%-- Menu Alertes (GESTIONNAIRE_STOCK, ADMIN) --%>
             <c:if test="${sessionScope.userRole == 'GESTIONNAIRE_STOCK' || sessionScope.userRole == 'ADMIN'}">
                 <li class="nav-item">
