@@ -31,9 +31,12 @@ Pour installer en activant d'emblee le demarrage automatique :
  UTILISATION
 ------------------------------------------------------------
 - Lancer : double-cliquez sur le raccourci "Boutique" (Bureau
-  ou menu Demarrer). Le serveur demarre et le navigateur
-  s'ouvre automatiquement sur http://localhost:8080
+  ou menu Demarrer). Le serveur demarre EN ARRIERE-PLAN (aucune
+  fenetre) et le navigateur s'ouvre automatiquement sur
+  http://localhost:8080
 - Arreter : executez  C:\Boutique\stop-boutique.bat
+- Le serveur n'ecoute que sur l'ordinateur local (127.0.0.1) :
+  il n'est pas accessible depuis le reseau.
 - Les donnees sont stockees dans  C:\Boutique\data\boutique.mv.db
   (sauvegarde = copie de ce fichier).
 
@@ -41,8 +44,10 @@ Pour installer en activant d'emblee le demarrage automatique :
  DESINSTALLATION
 ------------------------------------------------------------
 Executez  C:\Boutique\uninstall.bat  (autorisation
-administrateur demandee). Le serveur est arrete, les
-raccourcis et le dossier C:\Boutique sont supprimes.
+administrateur demandee). Apres confirmation, le serveur est
+arrete, la base de donnees est SAUVEGARDEE sur le Bureau
+(dossier "Boutique-sauvegarde-<date>"), puis les raccourcis et
+le dossier C:\Boutique sont supprimes.
 
 ------------------------------------------------------------
  TEST D'ACCEPTATION MANUEL (sur un Windows vierge)

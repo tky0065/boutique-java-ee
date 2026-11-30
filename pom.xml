@@ -262,11 +262,18 @@
                                         <copy file="${project.build.directory}/${project.build.finalName}.war"
                                               tofile="${app}/tomcat/webapps/ROOT.war"/>
 
+                                        <!-- Lier le connecteur HTTP a localhost uniquement (appli mono-poste :
+                                             pas d'exposition reseau, pas d'invite pare-feu Windows). -->
+                                        <replace file="${app}/tomcat/conf/server.xml"
+                                                 token="port=&quot;8080&quot; protocol=&quot;HTTP/1.1&quot;"
+                                                 value="port=&quot;8080&quot; address=&quot;127.0.0.1&quot; protocol=&quot;HTTP/1.1&quot;"/>
+
                                         <!-- Scripts du lanceur / arret / desinstallation + README -->
                                         <copy todir="${app}">
                                             <fileset dir="${basedir}/packaging/windows">
                                                 <include name="Boutique.vbs"/>
                                                 <include name="start-boutique.bat"/>
+                                                <include name="open-boutique.bat"/>
                                                 <include name="stop-boutique.bat"/>
                                                 <include name="uninstall.bat"/>
                                                 <include name="README.txt"/>

@@ -1,9 +1,11 @@
 ' ============================================================
 '  Boutique - lanceur silencieux
-'  Demarre le serveur sans fenetre console visible.
+'  Demarre le serveur SANS aucune fenetre visible, puis ouvre
+'  le navigateur sur l'application une fois le serveur pret.
 ' ============================================================
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
-scriptDir = fso.GetParentFolderName(WScript.ScriptFullName)
+dir = fso.GetParentFolderName(WScript.ScriptFullName)
 ' 0 = fenetre masquee ; False = ne pas attendre la fin
-shell.Run """" & scriptDir & "\start-boutique.bat""", 0, False
+shell.Run """" & dir & "\start-boutique.bat""", 0, False
+shell.Run """" & dir & "\open-boutique.bat""", 0, False
