@@ -44,6 +44,9 @@ build/
 *.trace.db
 *.lock.db
 
+### Sauvegardes générées à l'exécution (issue #10) ###
+/backups/
+
 ### Ancien volume Docker MySQL (obsolète) ###
 /volume-data/
 ### maven wrapper ###

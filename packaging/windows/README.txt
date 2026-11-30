@@ -41,6 +41,47 @@ Pour installer en activant d'emblee le demarrage automatique :
   (sauvegarde = copie de ce fichier).
 
 ------------------------------------------------------------
+ SAUVEGARDES AUTOMATIQUES
+------------------------------------------------------------
+- L'application sauvegarde automatiquement la base (copie
+  horodatee de boutique.mv.db) dans  C:\Boutique\backups :
+    * chaque jour a minuit si le PC est allume ;
+    * au 1er demarrage du jour s'il n'y a pas encore de
+      sauvegarde du jour (robuste aux coupures a minuit) ;
+    * a la fermeture de l'application.
+- Les sauvegardes de plus de 30 jours sont purgees
+  automatiquement.
+- Copie sur cle USB / dossier (optionnel) : definir une fois
+  la variable d'environnement systeme
+    BOUTIQUE_BACKUP_EXTERNAL_DIR   (ex. E:\Sauvegardes-Boutique)
+  Si le support est absent, la copie est ignoree et un
+  avertissement s'affiche dans l'application (menu
+  Administration > Sauvegardes).
+- Copie cloud (optionnel) : BOUTIQUE_BACKUP_CLOUD_DIR
+  (ex. un dossier OneDrive/Drive synchronise). Tentee
+  uniquement quand Internet est disponible.
+
+------------------------------------------------------------
+ RESTAURATION EN UNE COMMANDE
+------------------------------------------------------------
+1. Fermez l'application (stop-boutique.bat) si elle tourne.
+2. Double-cliquez sur  C:\Boutique\restore-boutique.bat
+3. La liste numerotee des sauvegardes s'affiche ; tapez le
+   numero de celle a restaurer, puis Entree.
+4. La base courante est d'abord copiee (fichier
+   *-pre-restore-*) par securite, puis remplacee par la
+   sauvegarde choisie.
+5. Relancez Boutique depuis le raccourci habituel.
+
+Note : la base courante n'est jamais perdue lors d'une
+restauration (une copie *-pre-restore-* est creee avant).
+Si le disque local est perdu, restaurez depuis la copie USB
+avec, en ligne de commande dans C:\Boutique :
+   jre\bin\java -cp "tomcat\webapps\ROOT\WEB-INF\classes" ^
+     com.enokdev.boutique.backup.BackupCli --dir "E:\Sauvegardes-Boutique" list
+puis la meme commande avec "restore <numero>".
+
+------------------------------------------------------------
  DESINSTALLATION
 ------------------------------------------------------------
 Executez  C:\Boutique\uninstall.bat  (autorisation

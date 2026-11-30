@@ -95,6 +95,12 @@
                         <i class="bi bi-people"></i> Utilisateurs
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="<c:url value='/sauvegardes'/>"
+                       class="nav-link ${pageContext.request.requestURI.contains('/sauvegardes') ? 'active' : ''}">
+                        <i class="bi bi-shield-check"></i> Sauvegardes
+                    </a>
+                </li>
                 <li class="sidebar-separator"></li>
                 <li class="nav-item">
                     <a href="<c:url value='/profile'/>"

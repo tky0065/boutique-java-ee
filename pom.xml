@@ -280,6 +280,7 @@
                                                 <include name="start-boutique.bat"/>
                                                 <include name="open-boutique.bat"/>
                                                 <include name="stop-boutique.bat"/>
+                                                <include name="restore-boutique.bat"/>
                                                 <include name="uninstall.bat"/>
                                                 <include name="README.txt"/>
                                             </fileset>
