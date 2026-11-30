@@ -42,11 +42,18 @@ public class EtiquetteService {
 
     /** Nombre d'étiquettes par ligne sur la page A4. */
     private static final int COLONNES = 3;
-    /** Hauteur fixe d'une cellule d'étiquette (points). */
-    private static final float HAUTEUR_ETIQUETTE = 92f;
+    /**
+     * Hauteur minimale d'une cellule d'étiquette (points). On utilise une hauteur
+     * <em>minimale</em> et non fixe : une cellule à hauteur fixe tronque le contenu
+     * qui dépasse (iText rognerait le code-barres et le prix), alors qu'une hauteur
+     * minimale garantit une taille homogène tout en laissant la place à un nom long.
+     */
+    private static final float HAUTEUR_ETIQUETTE = 100f;
     /** Bornes de quantité acceptées par étiquette (protège contre les PDF démesurés). */
     public static final int QUANTITE_MIN = 1;
     public static final int QUANTITE_MAX = 100;
+    /** Plafond global d'étiquettes par PDF (protège contre un document démesuré). */
+    public static final int TOTAL_MAX = 2000;
 
     /**
      * Une ligne de commande d'étiquettes : un produit et le nombre d'exemplaires voulus.
@@ -101,7 +108,7 @@ public class EtiquetteService {
 
             int cellulesAjoutees = 0;
             for (LigneEtiquette ligne : lignes) {
-                for (int i = 0; i < ligne.quantite(); i++) {
+                for (int i = 0; i < ligne.quantite() && cellulesAjoutees < TOTAL_MAX; i++) {
                     table.addCell(creerCelluleEtiquette(ligne.produit(), cb));
                     cellulesAjoutees++;
                 }
@@ -113,7 +120,7 @@ public class EtiquetteService {
                 for (int i = reste; i < COLONNES; i++) {
                     PdfPCell vide = new PdfPCell();
                     vide.setBorder(Rectangle.NO_BORDER);
-                    vide.setFixedHeight(HAUTEUR_ETIQUETTE);
+                    vide.setMinimumHeight(HAUTEUR_ETIQUETTE);
                     table.addCell(vide);
                 }
             }
@@ -135,7 +142,7 @@ public class EtiquetteService {
         PdfPCell cell = new PdfPCell();
         cell.setBorder(Rectangle.BOX);
         cell.setPadding(6f);
-        cell.setFixedHeight(HAUTEUR_ETIQUETTE);
+        cell.setMinimumHeight(HAUTEUR_ETIQUETTE);
         cell.setHorizontalAlignment(Element.ALIGN_CENTER);
         cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
 
@@ -167,7 +174,8 @@ public class EtiquetteService {
             return "0";
         }
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.FRANCE);
-        symbols.setGroupingSeparator(' ');
+        // Espace insécable : évite une coupure du montant sur deux lignes dans la cellule.
+        symbols.setGroupingSeparator(' ');
         DecimalFormat format = new DecimalFormat("#,##0", symbols);
         return format.format(prix);
     }

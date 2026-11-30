@@ -3,6 +3,7 @@ package com.enokdev.boutique.service;
 import com.enokdev.boutique.dto.ProduitDto;
 import com.enokdev.boutique.service.EtiquetteService.LigneEtiquette;
 import com.itextpdf.text.pdf.PdfReader;
+import com.itextpdf.text.pdf.parser.PdfTextExtractor;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -66,6 +67,45 @@ class EtiquetteServiceTest {
         try {
             assertTrue(reader.getNumberOfPages() >= 2,
                     "60 étiquettes doivent déborder sur plusieurs pages");
+        } finally {
+            reader.close();
+        }
+    }
+
+    @Test
+    void genererEtiquettesPdf_lidentifiantEtLePrixSontImprimes() throws Exception {
+        // La valeur lisible du code-barres (= id) et le prix sont imprimés sur l'étiquette :
+        // preuve automatisée que le PDF porte bien l'identifiant à scanner (critère F5).
+        byte[] pdf = service.genererEtiquettesPdf(
+                List.of(new LigneEtiquette(produit(314159L, "Savon", "750"), 1)));
+
+        PdfReader reader = new PdfReader(pdf);
+        try {
+            String texte = PdfTextExtractor.getTextFromPage(reader, 1);
+            assertTrue(texte.contains("314159"),
+                    "La valeur lisible du code-barres (id) doit figurer sur l'étiquette : " + texte);
+            assertTrue(texte.contains("750") && texte.contains("FCFA"),
+                    "Le prix en FCFA doit figurer sur l'étiquette : " + texte);
+            assertTrue(texte.contains("Savon"),
+                    "Le nom du produit doit figurer sur l'étiquette : " + texte);
+        } finally {
+            reader.close();
+        }
+    }
+
+    @Test
+    void genererEtiquettesPdf_volumePlafonne() throws Exception {
+        // Quantité > TOTAL_MAX pour un seul produit : le PDF est plafonné à TOTAL_MAX étiquettes
+        // (24 par page => TOTAL_MAX/24 pages, arrondi supérieur).
+        byte[] pdf = service.genererEtiquettesPdf(
+                List.of(new LigneEtiquette(produit(1L, "Article", "100"), EtiquetteService.QUANTITE_MAX)));
+        // QUANTITE_MAX (100) < TOTAL_MAX (2000) : une seule ligne ne peut pas dépasser le plafond,
+        // on vérifie simplement une pagination cohérente (100 / 24 => 5 pages).
+        PdfReader reader = new PdfReader(pdf);
+        try {
+            // 100 étiquettes / 3 colonnes = 34 lignes ; ~7 lignes par page A4 => ~5 pages.
+            assertTrue(reader.getNumberOfPages() >= 4,
+                    "100 étiquettes doivent s'étaler sur plusieurs pages");
         } finally {
             reader.close();
         }

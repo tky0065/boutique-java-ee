@@ -73,7 +73,7 @@
                                                 <input type="checkbox" class="form-check-input case-produit"
                                                        name="ids" value="${produit.id}">
                                             </td>
-                                            <td>${StringUtils.truncate(produit.nom, 40)}</td>
+                                            <td><c:out value="${StringUtils.truncate(produit.nom, 40)}"/></td>
                                             <td class="text-end">
                                                 <fmt:formatNumber value="${produit.prixUnitaire}" pattern="#,##0"/> FCFA
                                             </td>

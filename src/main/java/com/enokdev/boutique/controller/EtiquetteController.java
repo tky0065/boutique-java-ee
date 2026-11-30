@@ -6,6 +6,7 @@ import com.enokdev.boutique.service.EtiquetteService;
 import com.enokdev.boutique.service.EtiquetteService.LigneEtiquette;
 import com.enokdev.boutique.service.ProduitService;
 import com.enokdev.boutique.utils.RequiredRole;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +68,7 @@ public class EtiquetteController {
             ProduitDto produit;
             try {
                 produit = produitService.getProduitById(id);
-            } catch (Exception e) {
+            } catch (EntityNotFoundException e) {
                 log.warn("Produit introuvable ignoré pour les étiquettes : {}", id);
                 continue;
             }
@@ -84,8 +85,9 @@ public class EtiquetteController {
 
         String filename = "etiquettes-" +
                 LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")) + ".pdf";
+        // inline : ouvre le PDF dans le navigateur, prêt à imprimer (critère « imprimable »).
         response.setContentType("application/pdf");
-        response.setHeader("Content-Disposition", "attachment; filename=" + filename);
+        response.setHeader("Content-Disposition", "inline; filename=" + filename);
         response.setContentLength(pdf.length);
         response.getOutputStream().write(pdf);
     }
