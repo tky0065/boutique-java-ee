@@ -1,6 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
+<%-- Accessibilité (issue #12) : chargé en tête du shell pour appliquer la
+     préférence « grands caractères / contraste » AVANT le rendu (sans flash). --%>
+<script src="<c:url value='/resources/js/a11y.js'/>"></script>
+
 <div class="sidebar" id="appSidebar">
     <div class="sidebar-header">
         <a href="<c:url value='/dashboard'/>" class="sidebar-brand">
