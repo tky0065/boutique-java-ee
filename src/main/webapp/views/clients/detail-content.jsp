@@ -1,10 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <c:import url="../fragments/messages.jsp"/>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0"><i class="bi bi-person-circle"></i> ${client.nom}</h1>
+    <h1 class="h3 mb-0"><i class="bi bi-person-circle"></i> ${fn:escapeXml(client.nom)}</h1>
     <div class="d-flex gap-2">
         <a href="<c:url value='/clients'/>" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Retour
@@ -24,12 +25,12 @@
             <div class="card-body">
                 <dl class="row mb-0">
                     <dt class="col-sm-4">Nom</dt>
-                    <dd class="col-sm-8">${client.nom}</dd>
+                    <dd class="col-sm-8">${fn:escapeXml(client.nom)}</dd>
 
                     <dt class="col-sm-4">Téléphone</dt>
                     <dd class="col-sm-8">
                         <c:choose>
-                            <c:when test="${not empty client.telephone}">${client.telephone}</c:when>
+                            <c:when test="${not empty client.telephone}">${fn:escapeXml(client.telephone)}</c:when>
                             <c:otherwise><span class="text-muted">Non renseigné</span></c:otherwise>
                         </c:choose>
                     </dd>
@@ -37,7 +38,7 @@
                     <dt class="col-sm-4">Quartier</dt>
                     <dd class="col-sm-8">
                         <c:choose>
-                            <c:when test="${not empty client.quartier}">${client.quartier}</c:when>
+                            <c:when test="${not empty client.quartier}">${fn:escapeXml(client.quartier)}</c:when>
                             <c:otherwise><span class="text-muted">Non renseigné</span></c:otherwise>
                         </c:choose>
                     </dd>
@@ -45,7 +46,7 @@
                     <dt class="col-sm-4">Ville</dt>
                     <dd class="col-sm-8">
                         <c:choose>
-                            <c:when test="${not empty client.ville}">${client.ville}</c:when>
+                            <c:when test="${not empty client.ville}">${fn:escapeXml(client.ville)}</c:when>
                             <c:otherwise><span class="text-muted">Non renseigné</span></c:otherwise>
                         </c:choose>
                     </dd>

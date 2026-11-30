@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
 <div class="container-fluid mt-4 mb-4">
     <!-- Messages flash -->
@@ -26,7 +27,7 @@
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
                         <input type="text" class="form-control" id="clientSearch" name="nomClient"
-                               value="${vente.nomClient}" autocomplete="off"
+                               value="${fn:escapeXml(vente.nomClient)}" autocomplete="off"
                                placeholder="Rechercher un client ou saisir un nom...">
                         <button type="button" class="btn btn-outline-secondary" id="btnNouveauClient"
                                 title="Créer un nouveau client">
@@ -334,6 +335,7 @@
     if (!input) return;
 
     let debounce = null;
+    let reqSeq = 0; // Évite qu'une réponse tardive ne rouvre la liste après un choix.
 
     function majStatut() {
         if (hiddenId.value) {
@@ -351,6 +353,7 @@
     }
 
     function choisirClient(client) {
+        reqSeq++; // invalide toute recherche en vol
         hiddenId.value = client.id;
         input.value = client.nom;
         cacherResultats();
@@ -358,11 +361,13 @@
     }
 
     function rechercher(terme) {
+        const seq = ++reqSeq;
         fetch(ctx + '/clients/api/recherche?q=' + encodeURIComponent(terme), {
             headers: { 'Accept': 'application/json' }
         })
             .then(function (r) { return r.ok ? r.json() : []; })
             .then(function (clients) {
+                if (seq !== reqSeq) return; // réponse obsolète : on l'ignore
                 resultats.innerHTML = '';
                 if (!clients || clients.length === 0) { cacherResultats(); return; }
                 clients.forEach(function (client) {

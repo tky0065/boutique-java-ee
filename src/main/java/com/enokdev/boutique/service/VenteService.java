@@ -42,6 +42,9 @@ public class VenteService {
    private final  Logger log = LogManager.getLogger();
     private final ProduitMapper produitMapper;
 
+    /** Libellé des ventes sans client enregistré (client de passage anonyme). */
+    public static final String CLIENT_DE_PASSAGE = "Client de passage";
+
     /**
      * Rattache (ou détache) le client enregistré à la vente selon le DTO, et
      * synchronise l'instantané {@code nomClient} (issue #7 — F7).
@@ -61,7 +64,7 @@ public class VenteService {
         } else {
             vente.setClient(null);
             String nom = venteDto.getNomClient();
-            vente.setNomClient((nom == null || nom.trim().isEmpty()) ? "Client de passage" : nom);
+            vente.setNomClient((nom == null || nom.trim().isEmpty()) ? CLIENT_DE_PASSAGE : nom);
         }
     }
 

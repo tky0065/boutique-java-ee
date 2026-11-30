@@ -92,6 +92,30 @@ tests `ClientMapperTest`, `ClientMigrationTest`.
 `sh ./mvnw package` (compile + tests surefire). Tests unitaires purs :
 mapper round-trip, normalisation des noms, regroupement de migration.
 
+## Limitations connues (assumées)
+
+- **Migration unique** : elle ne s'exécute qu'une fois, quand l'annuaire est
+  vide (données héritées). Les clients de passage saisis au fil de l'eau ne
+  sont donc pas aspirés dans l'annuaire ; le libellé anonyme « Client de
+  passage » est exclu.
+- **Homonymes** : la migration regroupe par nom normalisé — deux personnes de
+  même nom deviennent une seule fiche. Acceptable à l'échelle d'une boutique.
+- **Renommer un client** ne met pas à jour l'instantané `nomClient` des ventes
+  passées (intentionnel : le ticket garde le libellé du moment).
+- **Suppression d'un client** : les ventes liées sont détachées (`client_id`
+  → NULL) avant la suppression ; `nomClient` est conservé comme libellé.
+- **Création rapide à la caisse** ne déduplique pas sur le nom (une fiche de
+  même nom peut déjà exister) : choix assumé pour ne pas fusionner des
+  homonymes à l'insu du vendeur.
+
+## Revue (modèle distinct)
+
+Revue indépendante par **sonnet** (implémenteur : opus) : verdict
+*approve-with-fixes*, 0 critique. Les 3 constats « important » ont été
+corrigés : (1) migration unique + exclusion du libellé anonyme, (2) détachement
+des ventes avant suppression d'un client (plus de violation de FK), (3)
+échappement (`fn:escapeXml`) des champs client dans les JSP (XSS stocké).
+
 ## Conflits probables avec #11 (restyle)
 `views/layout/sidebar.jsp` (ajout entrée menu) et `views/ventes/*` (champ client)
 sont les points de contact les plus probables.

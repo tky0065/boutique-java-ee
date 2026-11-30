@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ page import="com.enokdev.boutique.utils.StringUtils" %>
 
 <!-- Messages flash -->
@@ -24,7 +25,7 @@
             <div class="col-md-8">
                 <div class="input-group">
                     <input type="text" class="form-control" name="search"
-                           placeholder="Rechercher par nom ou téléphone..." value="${search}">
+                           placeholder="Rechercher par nom ou téléphone..." value="${fn:escapeXml(search)}">
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-search"></i>
                     </button>
@@ -58,22 +59,22 @@
                 <tbody>
                 <c:forEach items="${clients.content}" var="client">
                     <tr>
-                        <td>${StringUtils.truncate(client.nom, 40)}</td>
+                        <td>${fn:escapeXml(StringUtils.truncate(client.nom, 40))}</td>
                         <td>
                             <c:choose>
-                                <c:when test="${not empty client.telephone}">${client.telephone}</c:when>
+                                <c:when test="${not empty client.telephone}">${fn:escapeXml(client.telephone)}</c:when>
                                 <c:otherwise><span class="text-muted">—</span></c:otherwise>
                             </c:choose>
                         </td>
                         <td>
                             <c:choose>
-                                <c:when test="${not empty client.quartier}">${client.quartier}</c:when>
+                                <c:when test="${not empty client.quartier}">${fn:escapeXml(client.quartier)}</c:when>
                                 <c:otherwise><span class="text-muted">—</span></c:otherwise>
                             </c:choose>
                         </td>
                         <td>
                             <c:choose>
-                                <c:when test="${not empty client.ville}">${client.ville}</c:when>
+                                <c:when test="${not empty client.ville}">${fn:escapeXml(client.ville)}</c:when>
                                 <c:otherwise><span class="text-muted">—</span></c:otherwise>
                             </c:choose>
                         </td>
@@ -118,7 +119,7 @@
             <nav>
                 <ul class="pagination mb-0">
                     <li class="page-item ${clients.first ? 'disabled' : ''}">
-                        <a class="page-link" href="?page=${currentPage - 1}&size=${pageSize}&search=${search}">
+                        <a class="page-link" href="?page=${currentPage - 1}&size=${pageSize}&search=${fn:escapeXml(search)}">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
@@ -126,11 +127,11 @@
                                end="${Math.min(clients.totalPages - 1, currentPage + 2)}"
                                var="i">
                         <li class="page-item ${currentPage == i ? 'active' : ''}">
-                            <a class="page-link" href="?page=${i}&size=${pageSize}&search=${search}">${i + 1}</a>
+                            <a class="page-link" href="?page=${i}&size=${pageSize}&search=${fn:escapeXml(search)}">${i + 1}</a>
                         </li>
                     </c:forEach>
                     <li class="page-item ${clients.last ? 'disabled' : ''}">
-                        <a class="page-link" href="?page=${currentPage + 1}&size=${pageSize}&search=${search}">
+                        <a class="page-link" href="?page=${currentPage + 1}&size=${pageSize}&search=${fn:escapeXml(search)}">
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </li>

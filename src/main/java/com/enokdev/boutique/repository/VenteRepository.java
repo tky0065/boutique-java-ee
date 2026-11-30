@@ -84,14 +84,32 @@ public class VenteRepository {
     /**
      * Ventes sans client rattaché mais avec un nom de client renseigné :
      * cibles de la migration du texte libre vers l'entité Client (issue #7).
+     * Exclut le libellé « client de passage » (anonyme), qui ne doit pas
+     * devenir une fiche de l'annuaire.
      */
-    public List<Vente> findSansClientAvecNomClient() {
+    public List<Vente> findSansClientAvecNomClient(String libelleAnonyme) {
         return em.createQuery(
                         "SELECT v FROM Vente v WHERE v.client IS NULL " +
                                 "AND v.nomClient IS NOT NULL AND TRIM(v.nomClient) <> '' " +
+                                "AND LOWER(TRIM(v.nomClient)) <> LOWER(:anonyme) " +
                                 "ORDER BY v.id",
                         Vente.class)
+                .setParameter("anonyme", libelleAnonyme)
                 .getResultList();
+    }
+
+    /**
+     * Détache le client des ventes qui le référencent (passe {@code client_id}
+     * à NULL), sans toucher à l'instantané {@code nomClient}. Utilisé avant la
+     * suppression d'une fiche client pour éviter une violation de clé étrangère.
+     *
+     * @return le nombre de ventes détachées.
+     */
+    public int detacherClient(Long clientId) {
+        return em.createQuery(
+                        "UPDATE Vente v SET v.client = NULL WHERE v.client.id = :clientId")
+                .setParameter("clientId", clientId)
+                .executeUpdate();
     }
 
     public List<Map> findTopProduitsVendus(LocalDateTime debutDateTime, LocalDateTime finDateTime, int i) {
