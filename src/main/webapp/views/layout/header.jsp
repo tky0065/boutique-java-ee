@@ -1,24 +1,24 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
-    <link href="<c:url value='/resources/css/dashboard.css'/>" rel="stylesheet">
-
-<header class="bg-light py-2 px-3 header shadow-sm fixed-top">
-    <div class="container-fluid d-flex justify-content-between align-items-center">
-        <!-- Barre de recherche -->
-        <form action="<c:url value='/produits/liste'/>" method="GET" class="w-50">
-            <div class="input-group">
-                <input type="text" class="form-control rounded-start" placeholder="Rechercher..." aria-label="Rechercher" name="search" required>
-                <button class="btn btn-primary rounded-end" type="submit" aria-label="Rechercher">
-                    <i class="bi bi-search"></i>
-                </button>
-            </div>
-        </form>
+<header class="header">
+    <div class="container-fluid d-flex justify-content-between align-items-center gap-3">
+        <!-- Zone gauche : bouton menu (mobile) + recherche -->
+        <div class="d-flex align-items-center gap-2 flex-grow-1">
+            <button type="button" class="btn btn-outline-secondary d-lg-none sidebar-toggle"
+                    aria-label="Ouvrir le menu" aria-controls="appSidebar" aria-expanded="false">
+                <i class="bi bi-list"></i>
+            </button>
+            <!-- Barre de recherche -->
+            <form action="<c:url value='/produits/liste'/>" method="GET" class="header-search-form">
+                <div class="input-group">
+                    <input type="text" class="form-control rounded-start" placeholder="Rechercher..." aria-label="Rechercher" name="search" required>
+                    <button class="btn btn-primary rounded-end" type="submit" aria-label="Rechercher">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
 
         <!-- Navigation droite -->
         <div class="d-flex align-items-center gap-3">
@@ -92,7 +92,7 @@
             <div class="toast-header bg-primary text-white">
                 <i class="bi bi-info-circle me-2"></i>
                 <strong class="me-auto">Notification</strong>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fermer"></button>
             </div>
             <div class="toast-body bg-light">
                 <!-- Dynamic content -->
@@ -103,6 +103,3 @@
         </div>
     </div>
 </header>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>

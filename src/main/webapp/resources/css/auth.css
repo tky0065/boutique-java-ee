@@ -1,11 +1,146 @@
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* ============================================================================
+   Gestion Boutique — Écrans d'authentification (vitrine du système de design).
+   Dépend de theme.css (tokens) chargé avant ce fichier.
+   ========================================================================== */
+
+html, body { height: 100%; margin: 0; }
+
+body.auth-body {
+    min-height: 100vh;
+    background: var(--ground);
+    color: var(--ink-700);
+    font-family: var(--font-sans);
+}
+
+/* Disposition scindée : panneau de marque + zone formulaire ---------------- */
+.auth-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* --- Panneau de marque (gauche) ------------------------------------------ */
+.auth-brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--space-7) var(--space-6);
+    color: #ffffff;
+    background:
+        radial-gradient(120% 120% at 100% 0%, var(--brand-500) 0%, var(--brand-700) 48%, var(--brand-800) 100%);
+    isolation: isolate;
+}
+/* Motif discret : filet de « comptoir » en points, très léger */
+.auth-brand::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1.3px, transparent 1.3px);
+    background-size: 22px 22px;
+    opacity: 0.5;
+    z-index: -1;
+    mask-image: linear-gradient(130deg, rgba(0,0,0,0.9), transparent 70%);
+    -webkit-mask-image: linear-gradient(130deg, rgba(0,0,0,0.9), transparent 70%);
+}
+
+.auth-brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.auth-brand-mark i {
+    font-size: 1.9rem;
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.auth-brand-lead { max-width: 30ch; }
+.auth-brand-lead h1 {
+    color: #ffffff;
+    font-size: var(--fs-3xl);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin: 0 0 var(--space-3);
+}
+.auth-brand-lead p {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: var(--fs-lg);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.auth-brand-points {
+    list-style: none;
     margin: 0;
     padding: 0;
-    background: radial-gradient(50% 123.47% at 50% 50%, rgba(0, 255, 148, 0.37) 0%, rgba(114, 0, 89, 0.38) 100%),
-    linear-gradient(121.28deg, #669600 0%, rgba(255, 0, 0, 0.47) 100%),
-    linear-gradient(360deg, rgba(0, 41, 255, 0.39) 0%, rgba(206, 227, 177, 0.34) 100%),
-    radial-gradient(100% 164.72% at 100% 100%, #c5bad6 0%, #bfecce 100%),
-    radial-gradient(100% 148.07% at 0% 0%, #d8d7b8 0%, #cad6c2 100%);
-    background-blend-mode: screen, color-dodge, overlay, difference, normal;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+.auth-brand-points li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+}
+.auth-brand-points i { color: var(--brand-200); font-size: 1.05rem; }
+
+/* --- Zone formulaire (droite) -------------------------------------------- */
+.auth-form-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6) var(--space-5);
+}
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+}
+.auth-card.auth-card-wide { max-width: 560px; }
+
+.auth-card-head { margin-bottom: var(--space-5); }
+.auth-card-head h2 {
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    margin: 0 0 0.3rem;
+    letter-spacing: -0.02em;
+}
+.auth-card-head p { color: var(--muted); margin: 0; font-size: var(--fs-sm); }
+
+.auth-card .form-control { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+.auth-card .input-group-text { background: var(--surface); }
+
+.auth-meta {
+    margin-top: var(--space-4);
+    text-align: center;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+}
+.auth-meta a { font-weight: 600; }
+
+/* --- Responsive : empilement, le panneau devient un bandeau -------------- */
+@media (max-width: 860px) {
+    .auth-shell { grid-template-columns: 1fr; }
+    .auth-brand {
+        padding: var(--space-5) var(--space-5) var(--space-6);
+        min-height: auto;
+    }
+    .auth-brand-lead { max-width: none; }
+    .auth-brand-lead h1 { font-size: var(--fs-2xl); }
+    .auth-brand-lead p { font-size: var(--fs-base); }
+    .auth-brand-points { display: none; }
+    .auth-form-side { padding: var(--space-6) var(--space-4); }
 }

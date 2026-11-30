@@ -1,0 +1,391 @@
+/* ============================================================================
+   Gestion Boutique — Système de design « Le comptoir »
+   Thème clair, sobre et professionnel. Surcharge Bootstrap 5.3 via tokens.
+   Source unique des tokens de design. Documenté dans DESIGN.md (racine dépôt).
+   ========================================================================== */
+
+:root {
+    /* --- Couleur de marque : vert comptoir ------------------------------- */
+    --brand-50:  #e8f4ef;
+    --brand-100: #cfe8de;
+    --brand-200: #a6d4c2;
+    --brand-300: #6fbca0;
+    --brand-400: #3a9e7d;
+    --brand-500: #138060;
+    --brand-600: #0b6e50;   /* action primaire (texte blanc ~5.3:1)         */
+    --brand-700: #085a41;   /* survol / actif                                */
+    --brand-800: #06432f;
+
+    /* --- Encre & neutres chauds ----------------------------------------- */
+    --ink-900: #16231f;     /* titres                                        */
+    --ink-800: #22322c;
+    --ink-700: #34423d;     /* texte courant                                 */
+    --muted:   #647069;     /* texte secondaire (≥4.5:1 sur fond clair)      */
+    --faint:   #8a948e;
+    --border:  #e2e8e4;
+    --border-strong: #cfd8d2;
+    --ground:  #f5f8f6;     /* fond de l'application (papier chaud)          */
+    --surface: #ffffff;     /* cartes, panneaux                              */
+    --surface-alt: #f0f4f1; /* lignes alternées, zones calmes               */
+
+    /* --- Couleurs d'état ------------------------------------------------- */
+    --success:     #1c7d54;
+    --success-bg:  #e5f3ec;
+    --success-ink: #0f5e3d;
+    --warning:     #b4760a;
+    --warning-bg:  #fbf0db;
+    --warning-ink: #8a5a00;
+    --danger:      #c23b2e;
+    --danger-bg:   #fbe7e4;
+    --danger-ink:  #9a2a20;
+    --info:        #1d6f91;
+    --info-bg:     #e3f0f5;
+    --info-ink:    #155369;
+
+    /* --- Typographie ----------------------------------------------------- */
+    --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue",
+                 Arial, "Noto Sans", sans-serif;
+    --fs-xs:   0.78rem;
+    --fs-sm:   0.875rem;
+    --fs-base: 1rem;
+    --fs-lg:   1.125rem;
+    --fs-xl:   1.375rem;
+    --fs-2xl:  1.75rem;
+    --fs-3xl:  2.25rem;
+    --lh-tight: 1.2;
+    --lh-base:  1.55;
+
+    /* --- Espacement (base 4px) ------------------------------------------ */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    /* --- Rayons ---------------------------------------------------------- */
+    --radius-sm:  6px;
+    --radius:     10px;
+    --radius-lg:  16px;
+    --radius-pill: 999px;
+
+    /* --- Ombres (offset + flou doux) ------------------------------------ */
+    --shadow-sm: 0 1px 2px rgba(22, 35, 31, 0.06), 0 1px 1px rgba(22, 35, 31, 0.04);
+    --shadow-md: 0 4px 12px rgba(22, 35, 31, 0.08);
+    --shadow-lg: 0 16px 40px rgba(22, 35, 31, 0.12);
+    --ring: 0 0 0 0.2rem rgba(11, 110, 80, 0.20);
+
+    /* --- Dimensions du shell -------------------------------------------- */
+    --sidebar-width: 256px;
+    --header-height: 68px;
+
+    /* --- Alias Bootstrap globaux ---------------------------------------- */
+    --bs-primary: var(--brand-600);
+    --bs-primary-rgb: 11, 110, 80;
+    --bs-link-color: var(--brand-700);
+    --bs-link-color-rgb: 8, 90, 65;
+    --bs-link-hover-color: var(--brand-800);
+    --bs-body-color: var(--ink-700);
+    --bs-body-bg: var(--ground);
+    --bs-border-color: var(--border);
+    --bs-border-radius: var(--radius);
+    --bs-font-sans-serif: var(--font-sans);
+    --bs-emphasis-color: var(--ink-900);
+    --bs-secondary-color: var(--muted);
+}
+
+/* --- Base ---------------------------------------------------------------- */
+body {
+    font-family: var(--font-sans);
+    background-color: var(--ground);
+    color: var(--ink-700);
+    line-height: var(--lh-base);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--ink-900);
+    font-weight: 600;
+    line-height: var(--lh-tight);
+    letter-spacing: -0.01em;
+}
+
+a {
+    color: var(--brand-700);
+    text-decoration-color: color-mix(in srgb, var(--brand-700) 35%, transparent);
+    text-underline-offset: 0.18em;
+}
+a:hover { color: var(--brand-800); }
+
+.text-primary { color: var(--brand-700) !important; }
+.bg-primary   { background-color: var(--brand-600) !important; }
+.text-muted   { color: var(--muted) !important; }
+
+/* Surfaces du navigateur : sélection, focus, barre de défilement ---------- */
+::selection { background: var(--brand-100); color: var(--brand-800); }
+
+:focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+* { scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; }
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: var(--radius-pill);
+    border: 3px solid var(--ground);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--faint); }
+
+/* Chiffres tabulaires pour les montants et quantités alignés -------------- */
+.tabular, .table td.num, .table th.num, .amount {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+.num, .amount { text-align: right; }
+
+/* ========================================================================== */
+/* Boutons                                                                    */
+/* ========================================================================== */
+.btn {
+    --bs-btn-border-radius: var(--radius-sm);
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-y: 0.5rem;
+    --bs-btn-padding-x: 1rem;
+    letter-spacing: 0.005em;
+    transition: background-color .15s ease, border-color .15s ease,
+                box-shadow .15s ease, transform .05s ease;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+    --bs-btn-bg: var(--brand-600);
+    --bs-btn-border-color: var(--brand-600);
+    --bs-btn-hover-bg: var(--brand-700);
+    --bs-btn-hover-border-color: var(--brand-700);
+    --bs-btn-active-bg: var(--brand-800);
+    --bs-btn-active-border-color: var(--brand-800);
+    --bs-btn-disabled-bg: var(--brand-300);
+    --bs-btn-disabled-border-color: var(--brand-300);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--brand-700);
+    --bs-btn-border-color: var(--brand-600);
+    --bs-btn-hover-bg: var(--brand-600);
+    --bs-btn-hover-border-color: var(--brand-600);
+    --bs-btn-active-bg: var(--brand-700);
+}
+
+.btn-secondary {
+    --bs-btn-bg: var(--surface);
+    --bs-btn-color: var(--ink-700);
+    --bs-btn-border-color: var(--border-strong);
+    --bs-btn-hover-bg: var(--surface-alt);
+    --bs-btn-hover-color: var(--ink-900);
+    --bs-btn-hover-border-color: var(--border-strong);
+}
+
+.btn-light {
+    --bs-btn-bg: var(--surface-alt);
+    --bs-btn-color: var(--ink-700);
+    --bs-btn-border-color: var(--border);
+    --bs-btn-hover-bg: var(--brand-50);
+    --bs-btn-hover-color: var(--brand-800);
+    --bs-btn-hover-border-color: var(--brand-100);
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--danger);
+    --bs-btn-border-color: var(--danger);
+    --bs-btn-hover-bg: var(--danger-ink);
+    --bs-btn-hover-border-color: var(--danger-ink);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--ink-700);
+    --bs-btn-border-color: var(--border-strong);
+    --bs-btn-hover-bg: var(--surface-alt);
+    --bs-btn-hover-color: var(--ink-900);
+    --bs-btn-hover-border-color: var(--border-strong);
+}
+
+/* ========================================================================== */
+/* Champs de formulaire                                                       */
+/* ========================================================================== */
+.form-label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-800);
+    margin-bottom: 0.4rem;
+}
+
+.form-control, .form-select {
+    border-color: var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-900);
+    padding: 0.55rem 0.8rem;
+    background-color: var(--surface);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.form-control::placeholder { color: var(--muted); opacity: 1; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--brand-500);
+    box-shadow: var(--ring);
+}
+
+.input-group-text {
+    background-color: var(--surface-alt);
+    border-color: var(--border-strong);
+    color: var(--muted);
+    border-radius: var(--radius-sm);
+}
+/* Focus cohérent sur tout le groupe de saisie */
+.input-group:focus-within .input-group-text { border-color: var(--brand-500); }
+
+.form-check-input:checked {
+    background-color: var(--brand-600);
+    border-color: var(--brand-600);
+}
+.form-check-input:focus { border-color: var(--brand-500); box-shadow: var(--ring); }
+
+/* ========================================================================== */
+/* Cartes                                                                     */
+/* ========================================================================== */
+.card {
+    --bs-card-border-color: var(--border);
+    --bs-card-border-radius: var(--radius-lg);
+    --bs-card-bg: var(--surface);
+    --bs-card-cap-bg: var(--surface);
+    --bs-card-color: var(--ink-700);
+    box-shadow: var(--shadow-sm);
+}
+.card-header {
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-4) var(--space-5);
+    font-weight: 600;
+    color: var(--ink-900);
+}
+.card-body { padding: var(--space-5); }
+
+/* Lift discret au survol (signature, réservé aux cartes interactives) */
+.card-interactive { transition: box-shadow .2s ease, transform .2s ease; }
+.card-interactive:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* ========================================================================== */
+/* Tableaux                                                                   */
+/* ========================================================================== */
+.table {
+    --bs-table-color: var(--ink-700);
+    --bs-table-border-color: var(--border);
+    --bs-table-bg: var(--surface);
+    --bs-table-striped-bg: var(--surface-alt);
+    vertical-align: middle;
+}
+.table > thead th {
+    background: var(--surface-alt);
+    color: var(--ink-900);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-strong);
+    padding: var(--space-3) var(--space-4);
+    white-space: nowrap;
+}
+.table > tbody td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+}
+.table-hover > tbody > tr:hover > * {
+    background: var(--brand-50);
+}
+
+/* Table encapsulée dans une carte (motif réutilisable) */
+.table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+.table-card .table { margin-bottom: 0; }
+.table-card .table > tbody > tr:last-child > * { border-bottom: 0; }
+
+/* ========================================================================== */
+/* Badges & badges de statut                                                  */
+/* ========================================================================== */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 0.4em 0.7em;
+    border-radius: var(--radius-pill);
+}
+.badge.bg-primary { background-color: var(--brand-600) !important; }
+
+/* Badge de statut réutilisable : pastille + libellé, tons d'état tamisés */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1;
+    border: 1px solid transparent;
+}
+.status-badge::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+}
+.status-badge.is-success { color: var(--success-ink); background: var(--success-bg); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+.status-badge.is-warning { color: var(--warning-ink); background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 30%, transparent); }
+.status-badge.is-danger  { color: var(--danger-ink);  background: var(--danger-bg);  border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+.status-badge.is-info    { color: var(--info-ink);    background: var(--info-bg);    border-color: color-mix(in srgb, var(--info) 25%, transparent); }
+.status-badge.is-neutral { color: var(--muted);       background: var(--surface-alt); border-color: var(--border); }
+
+/* ========================================================================== */
+/* Alertes                                                                    */
+/* ========================================================================== */
+.alert {
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    padding: var(--space-4) var(--space-4);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+.alert.alert-dismissible { padding-right: 2.75rem; }
+.alert > .bi { font-size: 1.1rem; line-height: 1.4; flex: none; }
+.alert-success { color: var(--success-ink); background: var(--success-bg); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
+.alert-danger  { color: var(--danger-ink);  background: var(--danger-bg);  border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+.alert-warning { color: var(--warning-ink); background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
+.alert-info    { color: var(--info-ink);    background: var(--info-bg);    border-color: color-mix(in srgb, var(--info) 35%, transparent); }
+
+/* ========================================================================== */
+/* Dropdowns (menus de l'en-tête)                                             */
+/* ========================================================================== */
+.dropdown-menu {
+    --bs-dropdown-border-color: var(--border);
+    --bs-dropdown-border-radius: var(--radius);
+    --bs-dropdown-link-active-bg: var(--brand-600);
+    --bs-dropdown-link-hover-bg: var(--brand-50);
+    --bs-dropdown-link-color: var(--ink-700);
+    box-shadow: var(--shadow-md);
+    padding: 0.4rem;
+}
+.dropdown-item { border-radius: var(--radius-sm); padding: 0.5rem 0.7rem; }
+.dropdown-header { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: var(--fs-xs); letter-spacing: 0.04em; }
