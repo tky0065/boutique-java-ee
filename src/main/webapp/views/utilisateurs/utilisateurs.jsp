@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 
 <!DOCTYPE html>
@@ -14,7 +14,9 @@
   <link href="<c:url value='/resources/css/bootstrap.min.css'/>" rel="stylesheet">
   <!-- Bootstrap Icons -->
   <link href="<c:url value='/resources/css/bootstrap-icons.css'/>" rel="stylesheet">
-  <!-- Custom CSS -->
+  <!-- Système de design (tokens + composants) -->
+  <link href="<c:url value='/resources/css/theme.css'/>" rel="stylesheet">
+  <!-- Shell de l'application -->
   <link href="<c:url value='/resources/css/dashboard.css'/>" rel="stylesheet">
 
 </head>
@@ -30,18 +32,17 @@
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
   <!-- En-tête -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Gestion des Utilisateurs</h1>
+  <div class="page-header">
+    <h1 class="page-title">Gestion des Utilisateurs</h1>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ajoutUtilisateurModal">
       <i class="bi bi-plus-lg"></i> Nouvel Utilisateur
     </button>
   </div>
 
   <!-- Liste des utilisateurs -->
-  <div class="card shadow">
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table">
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table table-hover">
           <thead>
           <tr>
             <th>ID</th>
@@ -61,7 +62,7 @@
               <td>${utilisateur.nom} ${utilisateur.prenom}</td>
               <td>${utilisateur.numeroMatricule}</td>
               <td>${utilisateur.identifiant}</td>
-                <td>${utilisateur.role}</td>
+                <td><span class="status-badge is-neutral">${utilisateur.role}</span></td>
               <td>
                 ${utilisateur.dateNaissance}
               </td>
@@ -69,12 +70,12 @@
               <td>
                 <div class="btn-group">
                   <a href="<c:url value='/utilisateurs/edit/${utilisateur.id}'/>"
-                     class="btn btn-sm btn-outline-primary">
+                     class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-pencil"></i>
                   </a>
                   <form action="<c:url value='/utilisateurs/delete/${utilisateur.id}'/>"
                         method="post" style="display: inline;">
-                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                    <button type="submit" class="btn btn-sm btn-danger"
                             onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
                       <i class="bi bi-trash"></i>
                     </button>
@@ -86,7 +87,6 @@
           </tbody>
         </table>
       </div>
-    </div>
   </div>
 
   <!-- Modal Ajout -->

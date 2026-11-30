@@ -1,75 +1,75 @@
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <div class="container-fluid py-4 mb-4 mt-4">
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
     <!-- En-tête du Dashboard -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Tableau de Bord</h1>
+    <div class="page-header">
+        <h1 class="page-title">Tableau de Bord</h1>
         <button class="btn btn-primary" onclick="refreshDashboard()">
             <i class="bi bi-arrow-clockwise"></i> Actualiser
         </button>
     </div>
 
     <!-- Cartes des statistiques (sur une même ligne) -->
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4 mb-4">
         <!-- Ventes du jour -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card border-start border-primary border-4 shadow h-100">
-                <div class="card-body text-center">
-                    <div class="icon-box bg-light-primary rounded-circle mx-auto mb-3">
-                        <i class="bi bi-cart fs-2 text-primary"></i>
+        <div class="col">
+            <div class="card h-100 border-start border-primary border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small text-muted mb-1">Ventes du jour</div>
+                        <div class="h4 mb-0 fw-bold tabular" id="ventesJourTotal">
+                            <fmt:formatNumber value="${ventesJourTotal}" pattern="#,##0"/> FCFA
+                        </div>
                     </div>
-                    <div class="text-uppercase small text-muted">Ventes du jour</div>
-                    <div class="display-6 fw-bold text-primary" id="ventesJourTotal">
-                        <fmt:formatNumber value="${ventesJourTotal}" pattern="#,##0"/> FCFA
-                    </div>
+                    <i class="bi bi-cart fs-2 text-primary"></i>
                 </div>
             </div>
         </div>
 
         <!-- Livraisons du jour -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card border-start border-success border-4 shadow h-100">
-                <div class="card-body text-center">
-                    <div class="icon-box bg-light-success rounded-circle mx-auto mb-3">
-                        <i class="bi bi-truck fs-2 text-success"></i>
+        <div class="col">
+            <div class="card h-100 border-start border-success border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small text-muted mb-1">Livraisons du jour</div>
+                        <div class="h4 mb-0 fw-bold tabular" id="livraisonsJourTotal">
+                            <fmt:formatNumber value="${livraisonsJourTotal}" pattern="#,##0"/> FCFA
+                        </div>
                     </div>
-                    <div class="text-uppercase small text-muted">Livraisons du jour</div>
-                    <div class="display-6 fw-bold text-success" id="livraisonsJourTotal">
-                        <fmt:formatNumber value="${livraisonsJourTotal}" pattern="#,##0"/> FCFA
-                    </div>
+                    <i class="bi bi-truck fs-2 text-success"></i>
                 </div>
             </div>
         </div>
 
         <!-- Produits en alerte -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card border-start border-warning border-4 shadow h-100">
-                <div class="card-body text-center">
-                    <div class="icon-box bg-light-warning rounded-circle mx-auto mb-3">
-                        <i class="bi bi-exclamation-triangle fs-2 text-warning"></i>
+        <div class="col">
+            <div class="card h-100 border-start border-warning border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small text-muted mb-1">Produits en alerte</div>
+                        <div class="h4 mb-0 fw-bold tabular" id="nombreProduitsAlerte">
+                            ${produitsAlerte.size()}
+                        </div>
                     </div>
-                    <div class="text-uppercase small text-muted">Produits en alerte</div>
-                    <div class="display-6 fw-bold text-warning" id="nombreProduitsAlerte">
-                        ${produitsAlerte.size()}
-                    </div>
+                    <i class="bi bi-exclamation-triangle fs-2 text-warning"></i>
                 </div>
             </div>
         </div>
 
         <!-- Total des produits -->
-        <div class="col-md-6 col-lg-3">
-            <div class="card border-start border-info border-4 shadow h-100">
-                <div class="card-body text-center">
-                    <div class="icon-box bg-light-info rounded-circle mx-auto mb-3">
-                        <i class="bi bi-box fs-2 text-info"></i>
+        <div class="col">
+            <div class="card h-100 border-start border-info border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-uppercase small text-muted mb-1">Total des produits</div>
+                        <div class="h4 mb-0 fw-bold tabular">
+                            ${totalProduits}
+                        </div>
                     </div>
-                    <div class="text-uppercase small text-muted">Total des produits</div>
-                    <div class="display-6 fw-bold text-info">
-                        ${totalProduits}
-                    </div>
+                    <i class="bi bi-box fs-2 text-info"></i>
                 </div>
             </div>
         </div>
@@ -105,7 +105,7 @@
                                     </td>
                                     <td>
                                         <a href="<c:url value='/ventes/${vente.id}'/>"
-                                           class="btn btn-sm btn-info">
+                                           class="btn btn-sm btn-outline-secondary">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                     </td>
@@ -143,7 +143,7 @@
                             <c:forEach items="${produitsAlerte}" var="produit">
                                 <tr>
                                     <td>${produit.nom}</td>
-                                    <td><span class="badge bg-danger">${produit.quantiteStock}</span></td>
+                                    <td><span class="status-badge is-danger">${produit.quantiteStock}</span></td>
                                     <td>${produit.seuilAlerte}</td>
                                     <td>
                                         <a href="<c:url value='/livraisons/nouvelle?produitId=${produit.id}'/>"

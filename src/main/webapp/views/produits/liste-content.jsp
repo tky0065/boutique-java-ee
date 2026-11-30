@@ -1,14 +1,11 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ page import="com.enokdev.boutique.utils.StringUtils" %>
 
-<!-- Bootstrap CSS et JS -->
-<link href="<c:url value='/resources/js/bootstrap.bundle.min.js'/>" rel="stylesheet">
-
     <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Gestion des Produits</h1>
+    <div class="page-header">
+        <h1 class="page-title">Gestion des Produits</h1>
         <div class="d-flex gap-2">
             <a href="<c:url value='/etiquettes'/>" class="btn btn-outline-secondary">
                 <i class="bi bi-upc-scan"></i> Étiquettes
@@ -52,11 +49,10 @@
     </div>
 
     <!-- Liste des produits -->
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <div class="table-card">
             <div class="table-responsive">
                 <table class="table table-hover">
-                    <thead class="table-light">
+                    <thead>
                     <tr>
                         <th>Nom</th>
                         <th>Description</th>
@@ -77,7 +73,7 @@
                                 <fmt:formatNumber value="${produit.prixUnitaire}" pattern="#,##0"/> FCFA
                             </td>
                             <td class="text-center">
-                                    <span class="badge ${produit.quantiteStock <= produit.seuilAlerte ? 'bg-danger' : 'bg-success'}">
+                                    <span class="status-badge ${produit.quantiteStock <= produit.seuilAlerte ? 'is-danger' : 'is-success'}">
                                             ${produit.quantiteStock}
                                     </span>
                             </td>
@@ -85,11 +81,11 @@
                             <td>
                                 <div class="btn-group">
                                     <a href="<c:url value='/produits/${produit.id}'/>"
-                                       class="btn btn-sm btn-info" title="Détails">
+                                       class="btn btn-sm btn-outline-secondary" title="Détails">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <a href="<c:url value='/produits/editer/${produit.id}'/>"
-                                       class="btn btn-sm btn-warning" title="Modifier">
+                                       class="btn btn-sm btn-outline-secondary" title="Modifier">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <button type="button" class="btn btn-sm btn-danger" title="Supprimer"
@@ -103,8 +99,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
 
 <!-- Pagination -->
 <div class="card-footer">
@@ -169,6 +163,7 @@
             <label class="ms-2">par page</label>
         </div>
     </div>
+</div>
 </div>
 
 

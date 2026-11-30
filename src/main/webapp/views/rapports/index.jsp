@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 
 <!DOCTYPE html>
@@ -14,7 +14,9 @@
     <link href="<c:url value='/resources/css/bootstrap.min.css'/>" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="<c:url value='/resources/css/bootstrap-icons.css'/>" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Système de design (tokens + composants) -->
+    <link href="<c:url value='/resources/css/theme.css'/>" rel="stylesheet">
+    <!-- Shell de l'application -->
     <link href="<c:url value='/resources/css/dashboard.css'/>" rel="stylesheet">
     <%--     Chart js--%>
     <script src="<c:url value='/resources/js/chart.js'/>"></script>
@@ -32,13 +34,13 @@
             <!-- Messages flash -->
             <c:import url="../fragments/messages.jsp"/>
             <!-- En-tête -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3 mb-0">Rapports et Statistiques</h1>
-                <div class="btn-group ">
-                    <button type="button" class="btn btn-primary " onclick="genererRapport()">
+            <div class="page-header">
+                <h1 class="page-title">Rapports et Statistiques</h1>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary" onclick="genererRapport()">
                         <i class="bi bi-file-earmark-pdf"></i> Générer Rapport
                     </button>
-                    <button type="button" class="btn btn-success" onclick="exporterExcel()">
+                    <button type="button" class="btn btn-outline-secondary" onclick="exporterExcel()">
                         <i class="bi bi-file-earmark-excel"></i> Exporter Excel
                     </button>
                 </div>
@@ -80,83 +82,59 @@
 
 
             <!-- Statistiques générales -->
-            <div class="row">
-                <div class="col-xl-3 col-md-6 mb-4">
-                    <div class="card border-left-primary shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                        Chiffre d'affaires
-                                    </div>
-                                    <div class="h5 mb-0 font-weight-bold" data-stat="chiffreAffaires">
-                                        <fmt:formatNumber value="${stats.chiffreAffaires}" pattern="#,##0"/> FCFA
-                                    </div>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="bi bi-cash h1 text-gray-300"></i>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4 mb-2">
+                <div class="col">
+                    <div class="card h-100 border-start border-primary border-4">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase small text-muted mb-1">Chiffre d'affaires</div>
+                                <div class="h4 mb-0 fw-bold tabular" data-stat="chiffreAffaires">
+                                    <fmt:formatNumber value="${stats.chiffreAffaires}" pattern="#,##0"/> FCFA
                                 </div>
                             </div>
+                            <i class="bi bi-cash fs-2 text-primary"></i>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-xl-3 col-md-6 mb-4">
-                    <div class="card border-left-success shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                        Nombre de ventes
-                                    </div>
-                                    <div class="h5 mb-0 font-weight-bold" data-stat="nombreVentes">
-                                        ${stats.nombreVentes}
-                                    </div>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="bi bi-cart h1 text-gray-300"></i>
+                <div class="col">
+                    <div class="card h-100 border-start border-success border-4">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase small text-muted mb-1">Nombre de ventes</div>
+                                <div class="h4 mb-0 fw-bold tabular" data-stat="nombreVentes">
+                                    ${stats.nombreVentes}
                                 </div>
                             </div>
+                            <i class="bi bi-cart fs-2 text-success"></i>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-xl-3 col-md-6 mb-4">
-                    <div class="card border-left-info shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                        Valeur du stock
-                                    </div>
-                                    <div class="h5 mb-0 font-weight-bold" data-stat="valeurStock">
-                                        <fmt:formatNumber value="${stats.valeurStock}" pattern="#,##0"/> FCFA
-                                    </div>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="bi bi-box h1 text-gray-300"></i>
+                <div class="col">
+                    <div class="card h-100 border-start border-info border-4">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase small text-muted mb-1">Valeur du stock</div>
+                                <div class="h4 mb-0 fw-bold tabular" data-stat="valeurStock">
+                                    <fmt:formatNumber value="${stats.valeurStock}" pattern="#,##0"/> FCFA
                                 </div>
                             </div>
+                            <i class="bi bi-box fs-2 text-info"></i>
                         </div>
                     </div>
                 </div>
 
-                <div class="col-xl-3 col-md-6 mb-4">
-                    <div class="card border-left-warning shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                        Marge (bénéfice)
-                                    </div>
-                                    <div class="h5 mb-0 font-weight-bold" data-stat="benefice">
-                                        <fmt:formatNumber value="${stats.benefice}" pattern="#,##0"/> FCFA
-                                    </div>
-                                </div>
-                                <div class="col-auto">
-                                    <i class="bi bi-graph-up h1 text-gray-300"></i>
+                <div class="col">
+                    <div class="card h-100 border-start border-warning border-4">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-uppercase small text-muted mb-1">Marge (bénéfice)</div>
+                                <div class="h4 mb-0 fw-bold tabular" data-stat="benefice">
+                                    <fmt:formatNumber value="${stats.benefice}" pattern="#,##0"/> FCFA
                                 </div>
                             </div>
+                            <i class="bi bi-graph-up fs-2 text-warning"></i>
                         </div>
                     </div>
                 </div>
@@ -192,7 +170,7 @@
                     </div>
                 </div>
             </div>
-        </div
+        </div>
                 <!-- Footer -->
         <c:import url="../layout/footer.jsp"/>
 

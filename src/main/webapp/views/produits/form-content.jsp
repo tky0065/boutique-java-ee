@@ -1,13 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
 <div class="container-fluid mb-5 mt-5">
 
     <!-- En-tête -->
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">
+    <div class="page-header">
+        <h1 class="page-title">
             ${produit.id == null ? 'Nouveau Produit' : 'Modifier Produit'}
         </h1>
     </div>
