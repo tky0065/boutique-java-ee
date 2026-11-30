@@ -17,6 +17,19 @@
             <a href="<c:url value='/tickets/${vente.id}'/>" class="btn btn-primary">
                 <i class="bi bi-receipt"></i> Imprimer Ticket
             </a>
+            <%-- Facture PDF partageable (issue #14 — F6) --%>
+            <a href="<c:url value='/factures/${vente.id}/pdf'/>" class="btn btn-outline-primary"
+               title="Télécharger la facture au format A5">
+                <i class="bi bi-file-earmark-pdf"></i> Facture PDF
+            </a>
+            <a href="<c:url value='/factures/${vente.id}/pdf?format=A4'/>" class="btn btn-outline-primary"
+               title="Télécharger la facture au format A4">
+                <i class="bi bi-file-earmark-pdf"></i> PDF A4
+            </a>
+            <a href="<c:out value='${whatsappUrl}'/>" target="_blank" rel="noopener noreferrer"
+               class="btn btn-success" title="Partager le récapitulatif via WhatsApp (joindre le PDF téléchargé)">
+                <i class="bi bi-whatsapp"></i> Partager WhatsApp
+            </a>
             <a href="<c:url value='/ventes'/>" class="btn btn-secondary">
                 <i class="bi bi-arrow-left"></i> Retour
             </a>
