@@ -35,11 +35,13 @@
             <version> 6.2.0</version>
         </dependency>
 
-        <dependency>
-            <groupId>jstl</groupId>
-            <artifactId>jstl</artifactId>
-            <version>1.2</version>
-        </dependency>
+        <!--
+          NB : l'ancienne dependance jstl:jstl:1.2 (namespace javax) a ete
+          retiree. Sur Tomcat 11 (Jakarta EE 11) elle provoque
+          java.lang.NoClassDefFoundError: javax/servlet/jsp/tagext/TagLibraryValidator
+          et donc HTTP 500 sur toutes les JSP. La JSTL Jakarta
+          (jakarta.servlet.jsp.jstl 3.0.1 + -api 3.0.0, plus bas) la remplace.
+        -->
 
         <!-- Database : H2 en mode fichier embarquee -->
         <dependency>

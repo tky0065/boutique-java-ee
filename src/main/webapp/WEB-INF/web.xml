@@ -28,5 +28,8 @@
     <!-- Session Configuration -->
     <session-config>
         <session-timeout>30</session-timeout>
+        <!-- Suivi de session par cookie uniquement : evite l'ajout de
+             ;jsessionid aux URL (notamment sur les ressources statiques). -->
+        <tracking-mode>COOKIE</tracking-mode>
     </session-config>
 </web-app>
