@@ -164,4 +164,131 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+          Profil "windows-dist" : assemble un ZIP d'installation Windows autonome
+          (application WAR + Apache Tomcat embarque + JRE Temurin 21 embarque).
+
+          Non actif par defaut : `./mvnw package` reste rapide et hors-ligne.
+          Produire l'installeur :  ./mvnw -Pwindows-dist -DskipTests verify
+          Resultat : target/dist/Boutique-Setup-Windows-<version>.zip
+
+          Les binaires Tomcat/JRE ne sont PAS committes : ils sont telecharges
+          (avec cache et verification d'empreinte) par download-maven-plugin.
+        -->
+        <profile>
+            <id>windows-dist</id>
+            <properties>
+                <tomcat.version>11.0.29</tomcat.version>
+                <tomcat.sha512>b2cc4c3f65f4f3f13793df2b9c6cfc1fc4f7062ee3aae7ed388e3bf254ade0ed40794f4f50b3603a04ad617767c2fa44c9210979aa5231973f37e7621c9ce177</tomcat.sha512>
+                <temurin.jre.url>https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip</temurin.jre.url>
+                <temurin.jre.sha256>e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1</temurin.jre.sha256>
+                <dist.name>Boutique-Setup-Windows-${project.version}</dist.name>
+            </properties>
+            <build>
+                <plugins>
+                    <!-- Telechargement (cache + verification d'empreinte) de Tomcat et du JRE -->
+                    <plugin>
+                        <groupId>com.googlecode.maven-download-plugin</groupId>
+                        <artifactId>download-maven-plugin</artifactId>
+                        <version>1.13.0</version>
+                        <executions>
+                            <execution>
+                                <id>fetch-tomcat</id>
+                                <phase>prepare-package</phase>
+                                <goals><goal>wget</goal></goals>
+                                <configuration>
+                                    <url>https://archive.apache.org/dist/tomcat/tomcat-11/v${tomcat.version}/bin/apache-tomcat-${tomcat.version}.zip</url>
+                                    <sha512>${tomcat.sha512}</sha512>
+                                    <unpack>true</unpack>
+                                    <outputDirectory>${project.build.directory}/dist-work/tomcat-unpacked</outputDirectory>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>fetch-jre</id>
+                                <phase>prepare-package</phase>
+                                <goals><goal>wget</goal></goals>
+                                <configuration>
+                                    <url>${temurin.jre.url}</url>
+                                    <sha256>${temurin.jre.sha256}</sha256>
+                                    <unpack>true</unpack>
+                                    <outputDirectory>${project.build.directory}/dist-work/jre-unpacked</outputDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <!-- Assemblage de la disposition C:\Boutique puis des deux ZIP -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <executions>
+                            <execution>
+                                <id>assemble-windows-dist</id>
+                                <!-- phase verify : garantit que le WAR (phase package) existe deja -->
+                                <phase>verify</phase>
+                                <goals><goal>run</goal></goals>
+                                <configuration>
+                                    <target>
+                                        <property name="work" value="${project.build.directory}/dist-work"/>
+                                        <property name="app" value="${project.build.directory}/dist/boutique"/>
+
+                                        <delete dir="${project.build.directory}/dist"/>
+                                        <mkdir dir="${app}"/>
+
+                                        <!-- Tomcat : copier le contenu du sous-dossier apache-tomcat-* -->
+                                        <copy todir="${app}/tomcat">
+                                            <fileset dir="${work}/tomcat-unpacked/apache-tomcat-${tomcat.version}"/>
+                                        </copy>
+
+                                        <!-- JRE : un unique sous-dossier (nom dependant de la version) -->
+                                        <pathconvert property="jre.src">
+                                            <dirset dir="${work}/jre-unpacked">
+                                                <include name="*"/>
+                                            </dirset>
+                                        </pathconvert>
+                                        <copy todir="${app}/jre">
+                                            <fileset dir="${jre.src}"/>
+                                        </copy>
+
+                                        <!-- Deposer l'application a la racine du conteneur (ROOT.war) -->
+                                        <delete includeemptydirs="true">
+                                            <fileset dir="${app}/tomcat/webapps" includes="**/*"/>
+                                        </delete>
+                                        <copy file="${project.build.directory}/${project.build.finalName}.war"
+                                              tofile="${app}/tomcat/webapps/ROOT.war"/>
+
+                                        <!-- Scripts du lanceur / arret / desinstallation + README -->
+                                        <copy todir="${app}">
+                                            <fileset dir="${basedir}/packaging/windows">
+                                                <include name="Boutique.vbs"/>
+                                                <include name="start-boutique.bat"/>
+                                                <include name="stop-boutique.bat"/>
+                                                <include name="uninstall.bat"/>
+                                                <include name="README.txt"/>
+                                            </fileset>
+                                        </copy>
+
+                                        <!-- Payload : ZIP decompresse par install.bat dans C:\Boutique -->
+                                        <zip destfile="${project.build.directory}/dist/boutique-app.zip"
+                                             basedir="${app}"/>
+
+                                        <!-- Installeur final : install.bat + payload + README -->
+                                        <zip destfile="${project.build.directory}/dist/${dist.name}.zip">
+                                            <zipfileset dir="${project.build.directory}/dist" includes="boutique-app.zip"/>
+                                            <zipfileset dir="${basedir}/packaging/windows" includes="install.bat README.txt"/>
+                                        </zip>
+
+                                        <echo message="Installeur Windows cree : ${project.build.directory}/dist/${dist.name}.zip"/>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
