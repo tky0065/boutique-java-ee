@@ -363,6 +363,15 @@ public class VenteService {
     }
 
 
+    /** Ventes non soldées d'un client (reste dû > 0), pour l'affichage des créances. */
+    @Transactional(readOnly = true)
+    public List<VenteResponse> getVentesNonSoldeesParClient(Long clientId) {
+        return venteRepository.findByClientId(clientId).stream()
+                .map(this::toVenteResponse)
+                .filter(r -> r.getResteDu() != null && r.getResteDu().signum() > 0)
+                .collect(Collectors.toList());
+    }
+
     public List<VenteResponse> getVentesParPeriode(LocalDateTime debut, LocalDateTime fin) {
         return venteRepository.findByDateVenteBetween(debut, fin).stream()
                 .map(this::toVenteResponse)

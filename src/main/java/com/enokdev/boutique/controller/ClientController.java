@@ -4,6 +4,7 @@ import com.enokdev.boutique.dto.ClientDto;
 import com.enokdev.boutique.dto.PageResponse;
 import com.enokdev.boutique.model.Utilisateur;
 import com.enokdev.boutique.service.ClientService;
+import com.enokdev.boutique.service.VenteService;
 import com.enokdev.boutique.utils.RequiredPermission;
 import com.enokdev.boutique.utils.RequiredRole;
 import com.google.gson.Gson;
@@ -34,6 +35,7 @@ import java.util.List;
 public class ClientController {
 
     private final ClientService clientService;
+    private final VenteService venteService;
 
     @GetMapping
     public String listeClients(Model model,
@@ -79,6 +81,13 @@ public class ClientController {
     public String detailClient(@PathVariable(name = "id") Long id, Model model) {
         try {
             model.addAttribute("client", clientService.getClientById(id));
+            // Créances du client (issue #15 — F8) : ventes non soldées + total dû.
+            var ventesCreance = venteService.getVentesNonSoldeesParClient(id);
+            var totalCreance = ventesCreance.stream()
+                    .map(v -> v.getResteDu() != null ? v.getResteDu() : java.math.BigDecimal.ZERO)
+                    .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+            model.addAttribute("ventesCreance", ventesCreance);
+            model.addAttribute("totalCreance", totalCreance);
             return "clients/detail";
         } catch (Exception e) {
             return "redirect:/clients";

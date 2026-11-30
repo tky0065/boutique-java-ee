@@ -144,6 +144,58 @@ public class VenteRepository {
                 .getResultList();
     }
 
+    // ----------------------------------------------------- Créances (issue #15)
+
+    /** Toutes les ventes d'un client, de la plus récente à la plus ancienne. */
+    public List<Vente> findByClientId(Long clientId) {
+        return em.createQuery(
+                        "SELECT v FROM Vente v WHERE v.client.id = :clientId ORDER BY v.dateVente DESC",
+                        Vente.class)
+                .setParameter("clientId", clientId)
+                .getResultList();
+    }
+
+    /**
+     * Créance totale d'un client = somme des restes dus de ses ventes non soldées
+     * (reste dû = montantTotal − montantPaye, part positive uniquement).
+     */
+    public BigDecimal totalCreanceParClient(Long clientId) {
+        return em.createQuery(
+                        "SELECT COALESCE(SUM(v.montantTotal - COALESCE(v.montantPaye, 0)), 0) " +
+                                "FROM Vente v WHERE v.client.id = :clientId " +
+                                "AND v.montantTotal > COALESCE(v.montantPaye, 0)",
+                        BigDecimal.class)
+                .setParameter("clientId", clientId)
+                .getSingleResult();
+    }
+
+    /**
+     * Créances agrégées par client (clients ayant un reste dû), triées par
+     * créance décroissante — vue d'ensemble, base de F9.
+     */
+    public List<com.enokdev.boutique.dto.CreanceClientDto> creancesGroupeesParClient() {
+        return em.createQuery(
+                        "SELECT new com.enokdev.boutique.dto.CreanceClientDto(" +
+                                "c.id, c.nom, c.telephone, " +
+                                "SUM(v.montantTotal - COALESCE(v.montantPaye, 0)), COUNT(v)) " +
+                                "FROM Vente v JOIN v.client c " +
+                                "WHERE v.montantTotal > COALESCE(v.montantPaye, 0) " +
+                                "GROUP BY c.id, c.nom, c.telephone " +
+                                "ORDER BY SUM(v.montantTotal - COALESCE(v.montantPaye, 0)) DESC",
+                        com.enokdev.boutique.dto.CreanceClientDto.class)
+                .getResultList();
+    }
+
+    /** Passe les ventes héritées (statut non renseigné) à Payée — backfill F8. */
+    @Transactional
+    public int initialiserVentesHeritees() {
+        return em.createQuery(
+                        "UPDATE Vente v SET v.montantPaye = v.montantTotal, " +
+                                "v.statut = com.enokdev.boutique.model.StatutVente.PAYEE " +
+                                "WHERE v.statut IS NULL")
+                .executeUpdate();
+    }
+
     public List<Object[]> findVentesParProduit(Long produitId, LocalDateTime debut, LocalDateTime fin) {
         String jpql = """
         SELECT 

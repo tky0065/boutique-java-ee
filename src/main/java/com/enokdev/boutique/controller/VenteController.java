@@ -4,7 +4,9 @@ import com.enokdev.boutique.dto.LivraisonDto;
 import com.enokdev.boutique.dto.LivraisonResponse;
 import com.enokdev.boutique.dto.VenteDto;
 import com.enokdev.boutique.dto.VenteResponse;
+import com.enokdev.boutique.model.MoyenPaiement;
 import com.enokdev.boutique.model.Utilisateur;
+import com.enokdev.boutique.service.PaiementService;
 import com.enokdev.boutique.service.ProduitService;
 import com.enokdev.boutique.service.TicketService;
 import com.enokdev.boutique.service.VenteService;
@@ -24,6 +26,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,6 +41,7 @@ public class VenteController {
     private final VenteService venteService;
     private final ProduitService produitService;
     private final TicketService ticketService;
+    private final PaiementService paiementService;
     Logger log = LogManager.getLogger();
 
     @GetMapping
@@ -169,6 +173,41 @@ public class VenteController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Erreur lors de la mise à jour de la Vente");
             return "redirect:/ventes/editer/" + id;
+        }
+    }
+
+    /**
+     * Encaisse un versement sur une vente à crédit / partielle (issue #15 — F8).
+     */
+    @PostMapping("/{id}/paiements")
+    @RequiredPermission("PAIEMENT_ENCAISSER")
+    @RequiredRole({Utilisateur.Role.VENDEUR, Utilisateur.Role.ADMIN})
+    public String encaisserVersement(@PathVariable(name = "id") Long id,
+                                     @RequestParam(name = "montant") BigDecimal montant,
+                                     @RequestParam(name = "moyenPaiement", required = false) String moyenPaiement,
+                                     @RequestParam(name = "reference", required = false) String reference,
+                                     RedirectAttributes redirectAttributes) {
+        try {
+            MoyenPaiement moyen = parseMoyen(moyenPaiement);
+            paiementService.enregistrerVersement(id, montant, moyen, reference);
+            redirectAttributes.addFlashAttribute("success", "Versement enregistré avec succès");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        } catch (Exception e) {
+            log.error("Erreur lors de l'encaissement du versement", e);
+            redirectAttributes.addFlashAttribute("error", "Erreur lors de l'encaissement du versement");
+        }
+        return "redirect:/ventes/" + id;
+    }
+
+    private static MoyenPaiement parseMoyen(String nom) {
+        if (nom == null || nom.isBlank()) {
+            return MoyenPaiement.ESPECES;
+        }
+        try {
+            return MoyenPaiement.valueOf(nom.trim());
+        } catch (IllegalArgumentException e) {
+            return MoyenPaiement.ESPECES;
         }
     }
 
