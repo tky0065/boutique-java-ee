@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 
 <!DOCTYPE html>
@@ -166,6 +167,64 @@
                             <div style="height: 400px;">
                                 <canvas id="topProduitsChart"></canvas>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Produits en rupture / sous le seuil d'alerte -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Produits en rupture / sous seuil
+                            </h6>
+                            <span>
+                                <span class="badge bg-danger">Rupture : ${fn:length(ruptures)}</span>
+                                <span class="badge bg-warning text-dark">Sous seuil : ${fn:length(sousSeuil)}</span>
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <c:choose>
+                                <c:when test="${empty ruptures and empty sousSeuil}">
+                                    <p class="text-muted mb-0">
+                                        Aucun produit en rupture ou sous le seuil d'alerte.
+                                    </p>
+                                </c:when>
+                                <c:otherwise>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm align-middle">
+                                            <thead>
+                                            <tr>
+                                                <th>Produit</th>
+                                                <th class="text-end">Stock</th>
+                                                <th class="text-end">Seuil</th>
+                                                <th>État</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <c:forEach var="p" items="${ruptures}">
+                                                <tr>
+                                                    <td>${p.nom}</td>
+                                                    <td class="text-end tabular">${p.quantiteStock}</td>
+                                                    <td class="text-end tabular">${p.seuilAlerte}</td>
+                                                    <td><span class="badge bg-danger">Rupture</span></td>
+                                                </tr>
+                                            </c:forEach>
+                                            <c:forEach var="p" items="${sousSeuil}">
+                                                <tr>
+                                                    <td>${p.nom}</td>
+                                                    <td class="text-end tabular">${p.quantiteStock}</td>
+                                                    <td class="text-end tabular">${p.seuilAlerte}</td>
+                                                    <td><span class="badge bg-warning text-dark">Sous seuil</span></td>
+                                                </tr>
+                                            </c:forEach>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </div>

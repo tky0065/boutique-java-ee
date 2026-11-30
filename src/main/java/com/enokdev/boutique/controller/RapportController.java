@@ -1,6 +1,7 @@
 package com.enokdev.boutique.controller;
 
 
+import com.enokdev.boutique.dto.AlerteStockDto;
 import com.enokdev.boutique.dto.VenteResponse;
 import com.enokdev.boutique.model.Utilisateur;
 import com.enokdev.boutique.service.ProduitService;
@@ -76,6 +77,12 @@ public class RapportController {
             Map<String, Object> topProduitsData = transformerTopProduitsData(topProduits);
             model.addAttribute("topProduitsDataJson", gson.toJson(topProduitsData));
 
+            // Produits en rupture / sous le seuil d'alerte (indicateurs de pilotage)
+            List<AlerteStockDto> ruptures = produitService.getProduitsEnRupture();
+            List<AlerteStockDto> sousSeuil = produitService.getProduitsSousSeuilStrict();
+            model.addAttribute("ruptures", ruptures);
+            model.addAttribute("sousSeuil", sousSeuil);
+
             // Ajouter les paramètres de période pour le formulaire
             model.addAttribute("periode", periode);
             model.addAttribute("dateDebut", dateDebut);
@@ -87,6 +94,8 @@ public class RapportController {
             model.addAttribute("statsJson", "{}");
             model.addAttribute("ventesDataJson", "{\"labels\":[],\"donnees\":[]}");
             model.addAttribute("topProduitsDataJson", "{\"labels\":[],\"donnees\":[]}");
+            model.addAttribute("ruptures", java.util.Collections.emptyList());
+            model.addAttribute("sousSeuil", java.util.Collections.emptyList());
         }
 
         return "rapports/index";
@@ -195,6 +204,8 @@ public class RapportController {
         LocalDateTime[] plage = calculerPlage(periode, dateDebut, dateFin);
         List<VenteResponse> ventes = venteService.getVentesParPeriode(plage[0], plage[1]);
         Map<String, Object> stats = calculerStatistiques(plage[0], plage[1]);
+        List<AlerteStockDto> ruptures = produitService.getProduitsEnRupture();
+        List<AlerteStockDto> sousSeuil = produitService.getProduitsSousSeuilStrict();
 
         Workbook workbook = new HSSFWorkbook();
         Sheet sheet = workbook.createSheet("Rapport des ventes");
@@ -260,7 +271,7 @@ public class RapportController {
         stockCell.setCellStyle(moneyStyle);
 
         Row statsRow4 = sheet.createRow(5);
-        statsRow4.createCell(0).setCellValue("Bénéfice estimé:");
+        statsRow4.createCell(0).setCellValue("Marge (bénéfice):");
         statsRow4.getCell(0).setCellStyle(normalStyle);
         Cell beneficeCell = statsRow4.createCell(1);
         beneficeCell.setCellValue(((BigDecimal)stats.get("benefice")).doubleValue());
@@ -318,6 +329,38 @@ public class RapportController {
             montantCell.setCellStyle(montantStyle);
         }
 
+        // Section Stock : produits en rupture et sous le seuil d'alerte
+        rowNum++; // ligne vide de séparation
+        Row stockTitleRow = sheet.createRow(rowNum++);
+        Cell stockTitleCell = stockTitleRow.createCell(0);
+        stockTitleCell.setCellValue("Produits en rupture / sous seuil");
+        stockTitleCell.setCellStyle(titleStyle);
+
+        Row stockHeaderRow = sheet.createRow(rowNum++);
+        String[] stockHeaders = {"Produit", "Stock", "Seuil", "État"};
+        for (int i = 0; i < stockHeaders.length; i++) {
+            Cell cell = stockHeaderRow.createCell(i);
+            cell.setCellValue(stockHeaders[i]);
+            cell.setCellStyle(headerStyle);
+        }
+
+        List<AlerteStockDto> alertesStock = new ArrayList<>();
+        alertesStock.addAll(ruptures);
+        alertesStock.addAll(sousSeuil);
+        if (alertesStock.isEmpty()) {
+            Row vide = sheet.createRow(rowNum++);
+            Cell c = vide.createCell(0);
+            c.setCellValue("Aucun produit en rupture ou sous le seuil");
+            c.setCellStyle(normalStyle);
+        } else {
+            for (AlerteStockDto alerte : ruptures) {
+                ecrireLigneStock(sheet, rowNum++, dataStyle, alerte, "Rupture");
+            }
+            for (AlerteStockDto alerte : sousSeuil) {
+                ecrireLigneStock(sheet, rowNum++, dataStyle, alerte, "Sous seuil");
+            }
+        }
+
         // Ajuster la largeur des colonnes
         for (int i = 0; i < headers.length; i++) {
             sheet.autoSizeColumn(i);
@@ -343,6 +386,8 @@ public class RapportController {
         LocalDateTime[] plage = calculerPlage(periode, dateDebut, dateFin);
         List<VenteResponse> ventes = venteService.getVentesParPeriode(plage[0], plage[1]);
         Map<String, Object> stats = calculerStatistiques(plage[0], plage[1]);
+        List<AlerteStockDto> ruptures = produitService.getProduitsEnRupture();
+        List<AlerteStockDto> sousSeuil = produitService.getProduitsSousSeuilStrict();
 
         Document document = new Document(PageSize.A4);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -381,7 +426,7 @@ public class RapportController {
                     stats.get("nombreVentes")));
             statsText.add(String.format("Valeur du stock: %s FCFA\n",
                     formatter.format(((BigDecimal)stats.get("valeurStock")).doubleValue())));
-            statsText.add(String.format("Bénéfice estimé: %s FCFA\n",
+            statsText.add(String.format("Marge (bénéfice): %s FCFA\n",
                     formatter.format(((BigDecimal)stats.get("benefice")).doubleValue())));
             statsText.setSpacingAfter(20);
             document.add(statsText);
@@ -438,6 +483,38 @@ public class RapportController {
 
             document.add(table);
 
+            // Section Stock : produits en rupture et sous le seuil d'alerte
+            Paragraph stockTitle = new Paragraph("\nProduits en rupture / sous seuil", boldFont);
+            stockTitle.setSpacingBefore(20);
+            stockTitle.setSpacingAfter(10);
+            document.add(stockTitle);
+
+            if (ruptures.isEmpty() && sousSeuil.isEmpty()) {
+                document.add(new Paragraph("Aucun produit en rupture ou sous le seuil.", normalFont));
+            } else {
+                PdfPTable stockTable = new PdfPTable(4);
+                stockTable.setWidthPercentage(100);
+                stockTable.setWidths(new float[]{40f, 20f, 20f, 20f});
+
+                String[] stockHeaders = {"Produit", "Stock", "Seuil", "État"};
+                for (String header : stockHeaders) {
+                    PdfPCell cell = new PdfPCell(new Phrase(header, headerFont));
+                    cell.setBackgroundColor(headerBackground);
+                    cell.setPadding(5);
+                    cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+                    stockTable.addCell(cell);
+                }
+
+                for (AlerteStockDto alerte : ruptures) {
+                    ajouterLigneStockPdf(stockTable, alerte, "Rupture");
+                }
+                for (AlerteStockDto alerte : sousSeuil) {
+                    ajouterLigneStockPdf(stockTable, alerte, "Sous seuil");
+                }
+
+                document.add(stockTable);
+            }
+
         } catch (DocumentException e) {
             log.error("Erreur lors de la génération du PDF", e);
             throw new RuntimeException("Erreur lors de la génération du PDF", e);
@@ -453,6 +530,47 @@ public class RapportController {
         response.setHeader("Content-Disposition", "attachment; filename=" + filename);
         response.setContentLength(pdfBytes.length);
         response.getOutputStream().write(pdfBytes);
+    }
+
+    private void ajouterLigneStockPdf(PdfPTable table, AlerteStockDto alerte, String etat) {
+        PdfPCell cell = new PdfPCell(new Phrase(alerte.getNom() != null ? alerte.getNom() : ""));
+        cell.setHorizontalAlignment(Element.ALIGN_LEFT);
+        table.addCell(cell);
+
+        cell = new PdfPCell(new Phrase(String.valueOf(
+                alerte.getQuantiteStock() != null ? alerte.getQuantiteStock() : 0)));
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        table.addCell(cell);
+
+        cell = new PdfPCell(new Phrase(String.valueOf(
+                alerte.getSeuilAlerte() != null ? alerte.getSeuilAlerte() : 0)));
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        table.addCell(cell);
+
+        cell = new PdfPCell(new Phrase(etat));
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        table.addCell(cell);
+    }
+
+    private void ecrireLigneStock(Sheet sheet, int rowNum, CellStyle dataStyle,
+                                  AlerteStockDto alerte, String etat) {
+        Row row = sheet.createRow(rowNum);
+
+        Cell nomCell = row.createCell(0);
+        nomCell.setCellValue(alerte.getNom() != null ? alerte.getNom() : "");
+        nomCell.setCellStyle(dataStyle);
+
+        Cell stockCell = row.createCell(1);
+        stockCell.setCellValue(alerte.getQuantiteStock() != null ? alerte.getQuantiteStock() : 0);
+        stockCell.setCellStyle(dataStyle);
+
+        Cell seuilCell = row.createCell(2);
+        seuilCell.setCellValue(alerte.getSeuilAlerte() != null ? alerte.getSeuilAlerte() : 0);
+        seuilCell.setCellStyle(dataStyle);
+
+        Cell etatCell = row.createCell(3);
+        etatCell.setCellValue(etat);
+        etatCell.setCellStyle(dataStyle);
     }
 
     private LocalDateTime[] calculerPlage(String periode, LocalDate dateDebut, LocalDate dateFin) {

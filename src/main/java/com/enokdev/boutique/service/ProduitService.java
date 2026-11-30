@@ -124,6 +124,39 @@ public class ProduitService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    /**
+     * Produits en rupture de stock (quantité = 0), pour le rapport de pilotage
+     * (issue #18 — F11). Classement déterministe assuré par {@link RapportCalculator}.
+     */
+    @Transactional(readOnly = true)
+    public List<AlerteStockDto> getProduitsEnRupture() {
+        return RapportCalculator.enRupture(produitRepository.findEnRuptureOuSousSeuil())
+                .stream()
+                .map(this::toAlerteStockDto)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Produits sous le seuil d'alerte mais non encore en rupture
+     * (0 &lt; stock &lt;= seuil), pour le rapport de pilotage (issue #18 — F11).
+     */
+    @Transactional(readOnly = true)
+    public List<AlerteStockDto> getProduitsSousSeuilStrict() {
+        return RapportCalculator.sousSeuil(produitRepository.findEnRuptureOuSousSeuil())
+                .stream()
+                .map(this::toAlerteStockDto)
+                .collect(Collectors.toList());
+    }
+
+    private AlerteStockDto toAlerteStockDto(Produit produit) {
+        return AlerteStockDto.builder()
+                .produitId(produit.getId())
+                .nom(produit.getNom())
+                .quantiteStock(produit.getQuantiteStock())
+                .seuilAlerte(produit.getSeuilAlerte())
+                .build();
+    }
+
     public List<AlerteStockDto> getProduitsEnAlerte() {
         return produitRepository.findByQuantiteStockLessThanOrEqualToSeuilAlerte().stream()
                 .map(produit -> AlerteStockDto.builder()

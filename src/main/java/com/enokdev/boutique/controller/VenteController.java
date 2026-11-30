@@ -176,10 +176,39 @@ public class VenteController {
     @ResponseBody
     public ResponseEntity<List<VenteResponse>> getVentesStats(
             @RequestParam(name = "dateDebut") LocalDate dateDebut,
-            @RequestParam(name = "dateFin") LocalDate dateFin) {
+            @RequestParam(name = "dateFin") LocalDate dateFin,
+            HttpSession session) {
         LocalDateTime debut = dateDebut.atStartOfDay();
         LocalDateTime fin = dateFin.atTime(23, 59, 59);
-        return ResponseEntity.ok(venteService.getVentesParPeriode(debut, fin));
+        List<VenteResponse> ventes = venteService.getVentesParPeriode(debut, fin);
+
+        // Le coût d'achat (et donc la marge déductible) est réservé au Gérant (ADMIN).
+        // On le masque sur cette réponse JSON pour tout autre rôle (issue #18 — F11),
+        // comme le fait déjà le tableau de bord pour les alertes de stock.
+        if (!Utilisateur.Role.ADMIN.equals(session.getAttribute("userRole"))) {
+            masquerCoutAchat(ventes);
+        }
+        return ResponseEntity.ok(ventes);
+    }
+
+    /**
+     * Efface le coût d'achat ({@code prixAchat}) porté par le produit de chaque
+     * ligne de vente, afin qu'il ne fuite pas vers un rôle non-Gérant via le JSON.
+     */
+    private void masquerCoutAchat(List<VenteResponse> ventes) {
+        if (ventes == null) {
+            return;
+        }
+        for (VenteResponse vente : ventes) {
+            if (vente.getLignesVente() == null) {
+                continue;
+            }
+            vente.getLignesVente().forEach(ligne -> {
+                if (ligne.getProduit() != null) {
+                    ligne.getProduit().setPrixAchat(null);
+                }
+            });
+        }
     }
 
     @RequiredPermission("VENTE_SUPPRIMER")
