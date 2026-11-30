@@ -28,6 +28,13 @@ public class VenteResponse {
     private String clientTelephone;
     private String utilisateurNomComplet;
 
+    /** Règlement (issue #15 — F8). */
+    private String statut;          // nom technique (PAYEE/PARTIELLE/CREDIT)
+    private String statutLibelle;   // libellé affichable
+    private BigDecimal montantPaye;
+    private BigDecimal resteDu;
+    private List<PaiementDto> paiements = new ArrayList<>();
+
     @NotEmpty(message = "Au moins une ligne de vente est requise")
     private List<LigneVenteDto> lignesVente = new ArrayList<>();
 }
