@@ -47,6 +47,23 @@
                                 <fmt:formatNumber value="${vente.montantTotal}" pattern="#,##0"/> FCFA
                             </td>
                         </tr>
+                        <%-- Règlement (issue #15 — F8) --%>
+                        <c:set var="statutClasse"
+                               value="${vente.statut == 'PAYEE' ? 'bg-success' : (vente.statut == 'PARTIELLE' ? 'bg-warning text-dark' : 'bg-danger')}"/>
+                        <tr>
+                            <th>Statut :</th>
+                            <td><span class="badge ${statutClasse}">${vente.statutLibelle}</span></td>
+                        </tr>
+                        <tr>
+                            <th>Payé :</th>
+                            <td><fmt:formatNumber value="${vente.montantPaye}" pattern="#,##0"/> FCFA</td>
+                        </tr>
+                        <tr>
+                            <th>Reste dû :</th>
+                            <td class="fw-bold ${vente.resteDu > 0 ? 'text-danger' : 'text-success'}">
+                                <fmt:formatNumber value="${vente.resteDu}" pattern="#,##0"/> FCFA
+                            </td>
+                        </tr>
                     </table>
                 </div>
             </div>
@@ -116,7 +133,105 @@
         </div>
     </div>
 
-    <!-- Aperçu du ticket -->
+    <!-- Règlement : historique des versements + encaissement (issue #15 — F8) -->
+    <div class="row">
+        <div class="col-md-7 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header"><h5 class="mb-0">Historique des paiements</h5></div>
+                <div class="card-body">
+                    <c:choose>
+                        <c:when test="${empty vente.paiements}">
+                            <p class="text-muted mb-0"><i class="bi bi-info-circle"></i> Aucun versement enregistré.</p>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Moyen</th>
+                                        <th>Référence</th>
+                                        <th class="text-end">Montant</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <c:forEach items="${vente.paiements}" var="p">
+                                        <tr>
+                                            <td>${p.datePaiementFormatted}</td>
+                                            <td>${p.moyenPaiementLibelle}</td>
+                                            <td>${empty p.reference ? '—' : p.reference}</td>
+                                            <td class="text-end">
+                                                <fmt:formatNumber value="${p.montant}" pattern="#,##0"/> FCFA
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                    </tbody>
+                                    <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end fw-bold">Total payé :</td>
+                                        <td class="text-end fw-bold">
+                                            <fmt:formatNumber value="${vente.montantPaye}" pattern="#,##0"/> FCFA
+                                        </td>
+                                    </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header"><h5 class="mb-0">Encaisser un versement</h5></div>
+                <div class="card-body">
+                    <c:choose>
+                        <c:when test="${vente.resteDu > 0}">
+                            <p class="mb-3">
+                                Reste dû :
+                                <span class="fw-bold text-danger">
+                                    <fmt:formatNumber value="${vente.resteDu}" pattern="#,##0"/> FCFA
+                                </span>
+                            </p>
+                            <form action="<c:url value='/ventes/${vente.id}/paiements'/>" method="post">
+                                <div class="mb-3">
+                                    <label for="montantVersement" class="form-label">Montant (FCFA)</label>
+                                    <input type="number" class="form-control" id="montantVersement"
+                                           name="montant" min="1" step="1"
+                                           max="${vente.resteDu}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="moyenVersement" class="form-label">Moyen de paiement</label>
+                                    <select class="form-select" id="moyenVersement" name="moyenPaiement">
+                                        <option value="ESPECES">Espèces</option>
+                                        <option value="ORANGE_MONEY">Orange Money</option>
+                                        <option value="MOOV_MONEY">Moov Money</option>
+                                        <option value="WAVE">Wave</option>
+                                        <option value="SANK">Sank Money</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="referenceVersement" class="form-label">Référence (mobile money)</label>
+                                    <input type="text" class="form-control" id="referenceVersement"
+                                           name="reference" maxlength="100" placeholder="Facultatif">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-cash-coin"></i> Enregistrer le versement
+                                </button>
+                            </form>
+                        </c:when>
+                        <c:otherwise>
+                            <p class="text-success mb-0">
+                                <i class="bi bi-check-circle"></i> Cette vente est entièrement réglée.
+                            </p>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Aperçu du ticket -->
     <div class="row w-100 my-4">
         <div class="col-md-8 col-lg-6 mx-auto">

@@ -35,6 +35,15 @@
                     </a>
                 </li>
             </c:if>
+            <%-- Menu Créances (VENDEUR, ADMIN) — issue #15 F8 --%>
+            <c:if test="${sessionScope.userRole == 'VENDEUR' || sessionScope.userRole == 'ADMIN'}">
+                <li class="nav-item">
+                    <a href="<c:url value='/creances'/>"
+                       class="nav-link ${pageContext.request.requestURI.contains('/creances') ? 'active' : ''}">
+                        <i class="bi bi-cash-stack"></i> Créances
+                    </a>
+                </li>
+            </c:if>
             <%-- Menu Produits (GESTIONNAIRE_STOCK, ADMIN) --%>
             <c:if test="${sessionScope.userRole == 'GESTIONNAIRE_STOCK' || sessionScope.userRole == 'ADMIN'}">
                 <li class="nav-item">

@@ -97,6 +97,53 @@
                     </div>
                 </div>
 
+                <%-- Règlement : capturé à la création uniquement (issue #15 — F8).
+                     En édition des lignes, les versements déjà encaissés sont préservés. --%>
+                <c:if test="${!isEdition}">
+                <div class="card mb-4" id="reglementCard">
+                    <div class="card-header"><h5 class="mb-0">Règlement</h5></div>
+                    <div class="card-body">
+                        <div class="btn-group mb-3" role="group" aria-label="Mode de règlement">
+                            <input type="radio" class="btn-check" name="modeReglement" id="modeComptant" value="comptant" checked>
+                            <label class="btn btn-outline-success" for="modeComptant">
+                                <i class="bi bi-cash-coin"></i> Payé intégralement
+                            </label>
+                            <input type="radio" class="btn-check" name="modeReglement" id="modePartiel" value="partiel">
+                            <label class="btn btn-outline-warning" for="modePartiel">
+                                <i class="bi bi-hourglass-split"></i> Paiement partiel
+                            </label>
+                            <input type="radio" class="btn-check" name="modeReglement" id="modeCredit" value="credit">
+                            <label class="btn btn-outline-danger" for="modeCredit">
+                                <i class="bi bi-wallet2"></i> Crédit (0 FCFA)
+                            </label>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="montantPaye" class="form-label">Montant payé (FCFA)</label>
+                                <input type="number" class="form-control" id="montantPaye" name="montantPaye"
+                                       min="0" step="1" value="0">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="moyenPaiement" class="form-label">Moyen de paiement</label>
+                                <select class="form-select" id="moyenPaiement" name="moyenPaiement">
+                                    <option value="ESPECES">Espèces</option>
+                                    <option value="ORANGE_MONEY">Orange Money</option>
+                                    <option value="MOOV_MONEY">Moov Money</option>
+                                    <option value="WAVE">Wave</option>
+                                    <option value="SANK">Sank Money</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="reference" class="form-label">Référence (mobile money)</label>
+                                <input type="text" class="form-control" id="reference" name="reference"
+                                       maxlength="100" placeholder="Facultatif">
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-2" id="reglementInfo"></small>
+                    </div>
+                </div>
+                </c:if>
+
                 <div class="text-end">
                     <a href="<c:url value='/ventes'/>" class="btn btn-secondary">
                         <i class="bi bi-x-circle"></i> Annuler
@@ -303,12 +350,45 @@
             this.submit();
         }
     });
+    // Règlement (issue #15 — F8) : synchronise le montant payé selon le mode choisi.
+    function montantTotalCourant() {
+        return parseFloat(document.getElementById('montantTotalInput').value) || 0;
+    }
+    function syncReglement() {
+        const card = document.getElementById('reglementCard');
+        if (!card) return; // absent en mode édition
+        const mode = (document.querySelector('input[name="modeReglement"]:checked') || {}).value || 'comptant';
+        const champMontant = document.getElementById('montantPaye');
+        const info = document.getElementById('reglementInfo');
+        const total = montantTotalCourant();
+        if (mode === 'comptant') {
+            champMontant.value = total;
+            champMontant.readOnly = true;
+            info.textContent = 'La vente sera marquée « Payée ».';
+        } else if (mode === 'credit') {
+            champMontant.value = 0;
+            champMontant.readOnly = true;
+            info.textContent = 'La vente sera marquée « Crédit » (aucun versement).';
+        } else { // partiel
+            champMontant.readOnly = false;
+            if (parseFloat(champMontant.value) >= total) champMontant.value = '';
+            info.textContent = 'Saisissez le montant versé ; le reste sera dû.';
+        }
+    }
+    document.querySelectorAll('input[name="modeReglement"]').forEach(function (r) {
+        r.addEventListener('change', syncReglement);
+    });
+    // Resynchronise le mode "comptant" quand le total change (ajout/suppression de ligne).
+    const _updateTotalOrig = updateTotal;
+    updateTotal = function () { _updateTotalOrig(); syncReglement(); };
+
     // Auto-dismiss alerts after 5 seconds
     document.addEventListener('DOMContentLoaded', function() {
         if (${isEdition == true}) {
             initExistingLines();
         }
         updateTotal();
+        syncReglement();
         setTimeout(function () {
             var alerts = document.querySelectorAll('.alert');
             alerts.forEach(function (alert) {
