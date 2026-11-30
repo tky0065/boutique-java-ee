@@ -7,6 +7,53 @@
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
 
+    <%-- Changement rapide de vendeur par code PIN (issue #8 — F13).
+         Formulaire DISTINCT du formulaire de vente (pas de <form> imbriqué).
+         Un vendeur reprend la caisse avec son seul PIN ; les ventes suivantes
+         lui sont alors attribuées. Masqué en édition d'une vente existante
+         (la bascule redirige vers une nouvelle vente). --%>
+    <c:if test="${!isEdition}">
+    <div class="card shadow-sm mb-3 border-info">
+        <div class="card-body py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-person-badge fs-5 text-info"></i>
+                <span>Vendeur actif :
+                    <strong>${fn:escapeXml(sessionScope.utilisateur.prenom)} ${fn:escapeXml(sessionScope.utilisateur.nom)}</strong>
+                </span>
+            </div>
+            <button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="collapse"
+                    data-bs-target="#switchVendeurPanel" aria-expanded="false" aria-controls="switchVendeurPanel">
+                <i class="bi bi-arrow-left-right"></i> Changer de vendeur (PIN)
+            </button>
+        </div>
+        <div class="collapse border-top" id="switchVendeurPanel">
+            <div class="card-body py-3">
+                <form action="<c:url value='/ventes/switch-vendeur'/>" method="post" class="row g-2 align-items-end">
+                    <div class="col-auto">
+                        <label for="switchPin" class="form-label mb-1">Code PIN du vendeur</label>
+                        <input type="password" class="form-control" id="switchPin" name="pin"
+                               inputmode="numeric" autocomplete="off" pattern="\d{4,6}"
+                               minlength="4" maxlength="6" placeholder="••••" required
+                               title="4 à 6 chiffres">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-info">
+                            <i class="bi bi-box-arrow-in-right"></i> Reprendre la caisse
+                        </button>
+                    </div>
+                    <div class="col-12">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i>
+                            Le vendeur définit son PIN depuis son profil. Les ventes enregistrées
+                            ensuite seront attribuées à ce vendeur.
+                        </small>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    </c:if>
+
     <div class="card shadow">
         <div class="card-header">
             <h3 class="card-title mb-0">${isEdition ? 'Modifier' : 'Nouvelle'} Vente</h3>

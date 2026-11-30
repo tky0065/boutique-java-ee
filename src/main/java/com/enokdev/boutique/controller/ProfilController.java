@@ -59,4 +59,47 @@ public class ProfilController {
         }
         return "redirect:/profile";
     }
+
+    /**
+     * Définit le code PIN de changement rapide de vendeur (issue #8 — F13).
+     * Exige le mot de passe courant ; le PIN est stocké haché.
+     */
+    @PostMapping("/pin")
+    public String definirPin(
+            @RequestParam(name = "motDePasse") String motDePasse,
+            @RequestParam(name = "pin") String pin,
+            @RequestParam(name = "confirmPin") String confirmPin,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        try {
+            if (!pin.equals(confirmPin)) {
+                throw new IllegalArgumentException("Les codes PIN ne correspondent pas");
+            }
+            Long userId = (Long) session.getAttribute("userId");
+            utilisateurService.definirPin(userId, motDePasse, pin);
+            redirectAttributes.addFlashAttribute("success", "Code PIN enregistré avec succès");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Erreur: " + e.getMessage());
+        }
+        return "redirect:/profile";
+    }
+
+    /**
+     * Supprime le code PIN de l'utilisateur (issue #8 — F13), après contrôle du
+     * mot de passe courant.
+     */
+    @PostMapping("/pin/supprimer")
+    public String supprimerPin(
+            @RequestParam(name = "motDePasse") String motDePasse,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+        try {
+            Long userId = (Long) session.getAttribute("userId");
+            utilisateurService.supprimerPin(userId, motDePasse);
+            redirectAttributes.addFlashAttribute("success", "Code PIN supprimé");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Erreur: " + e.getMessage());
+        }
+        return "redirect:/profile";
+    }
 }
