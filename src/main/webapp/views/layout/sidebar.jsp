@@ -26,6 +26,15 @@
                     </a>
                 </li>
             </c:if>
+            <%-- Menu Clients / annuaire (VENDEUR, ADMIN) --%>
+            <c:if test="${sessionScope.userRole == 'VENDEUR' || sessionScope.userRole == 'ADMIN'}">
+                <li class="nav-item">
+                    <a href="<c:url value='/clients'/>"
+                       class="nav-link ${pageContext.request.requestURI.contains('/clients') ? 'active' : ''}">
+                        <i class="bi bi-people"></i> Clients
+                    </a>
+                </li>
+            </c:if>
             <%-- Menu Produits (GESTIONNAIRE_STOCK, ADMIN) --%>
             <c:if test="${sessionScope.userRole == 'GESTIONNAIRE_STOCK' || sessionScope.userRole == 'ADMIN'}">
                 <li class="nav-item">

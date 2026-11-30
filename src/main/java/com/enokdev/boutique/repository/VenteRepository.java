@@ -81,6 +81,19 @@ public class VenteRepository {
         em.remove(em.contains(vente) ? vente : em.merge(vente));
     }
 
+    /**
+     * Ventes sans client rattaché mais avec un nom de client renseigné :
+     * cibles de la migration du texte libre vers l'entité Client (issue #7).
+     */
+    public List<Vente> findSansClientAvecNomClient() {
+        return em.createQuery(
+                        "SELECT v FROM Vente v WHERE v.client IS NULL " +
+                                "AND v.nomClient IS NOT NULL AND TRIM(v.nomClient) <> '' " +
+                                "ORDER BY v.id",
+                        Vente.class)
+                .getResultList();
+    }
+
     public List<Map> findTopProduitsVendus(LocalDateTime debutDateTime, LocalDateTime finDateTime, int i) {
         log.info("Recherche des top produits entre {} et {}", debutDateTime, finDateTime);
         List<Map> results = em.createQuery(

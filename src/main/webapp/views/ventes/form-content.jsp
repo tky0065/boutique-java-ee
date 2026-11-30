@@ -19,12 +19,48 @@
                     <input type="hidden" name="id" value="${vente.id}">
                 </c:if>
 
-                <!-- Information client -->
-                <div class="mb-4">
-                    <label for="client" class="form-label">Client</label>
-                    <input type="text" class="form-control" id="client" name="nomClient"
-                           value="${vente.nomClient}"
-                           placeholder="Nom du client">
+                <!-- Information client (annuaire + création rapide) — issue #7 -->
+                <input type="hidden" name="clientId" id="clientId" value="${vente.clientId}">
+                <div class="mb-4 position-relative">
+                    <label for="clientSearch" class="form-label">Client</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="clientSearch" name="nomClient"
+                               value="${vente.nomClient}" autocomplete="off"
+                               placeholder="Rechercher un client ou saisir un nom...">
+                        <button type="button" class="btn btn-outline-secondary" id="btnNouveauClient"
+                                title="Créer un nouveau client">
+                            <i class="bi bi-person-plus"></i> Nouveau
+                        </button>
+                    </div>
+                    <small class="text-muted" id="clientStatut"></small>
+                    <!-- Liste de résultats de recherche -->
+                    <div id="clientResultats" class="list-group position-absolute w-100 shadow"
+                         style="z-index: 1056; display: none; max-height: 240px; overflow-y: auto;"></div>
+                </div>
+
+                <!-- Panneau de création rapide d'un client -->
+                <div class="card mb-4 border-primary" id="panneauNouveauClient" style="display: none;">
+                    <div class="card-body">
+                        <h6 class="card-title"><i class="bi bi-person-plus"></i> Nouveau client</h6>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label for="ncNom" class="form-label">Nom <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="ncNom" maxlength="100">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="ncTelephone" class="form-label">Téléphone</label>
+                                <input type="text" class="form-control" id="ncTelephone" maxlength="30">
+                            </div>
+                        </div>
+                        <div class="text-end mt-3">
+                            <button type="button" class="btn btn-secondary btn-sm" id="ncAnnuler">Annuler</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="ncEnregistrer">
+                                <i class="bi bi-check-lg"></i> Créer et rattacher
+                            </button>
+                        </div>
+                        <div class="text-danger small mt-2" id="ncErreur"></div>
+                    </div>
                 </div>
 
                 <!-- Tableau des produits -->
@@ -280,4 +316,117 @@
             });
         }, 5000);
     });
+</script>
+
+<!-- Recherche / création rapide de client à la caisse (issue #7 — F7) -->
+<script>
+(function () {
+    const ctx = '${pageContext.request.contextPath}';
+    const input = document.getElementById('clientSearch');
+    const hiddenId = document.getElementById('clientId');
+    const resultats = document.getElementById('clientResultats');
+    const statut = document.getElementById('clientStatut');
+    const btnNouveau = document.getElementById('btnNouveauClient');
+    const panneau = document.getElementById('panneauNouveauClient');
+    const ncNom = document.getElementById('ncNom');
+    const ncTelephone = document.getElementById('ncTelephone');
+    const ncErreur = document.getElementById('ncErreur');
+    if (!input) return;
+
+    let debounce = null;
+
+    function majStatut() {
+        if (hiddenId.value) {
+            statut.innerHTML = '<i class="bi bi-check-circle text-success"></i> Client enregistré rattaché.';
+        } else if (input.value.trim()) {
+            statut.innerHTML = '<i class="bi bi-info-circle"></i> Client de passage (non enregistré).';
+        } else {
+            statut.textContent = '';
+        }
+    }
+
+    function cacherResultats() {
+        resultats.style.display = 'none';
+        resultats.innerHTML = '';
+    }
+
+    function choisirClient(client) {
+        hiddenId.value = client.id;
+        input.value = client.nom;
+        cacherResultats();
+        majStatut();
+    }
+
+    function rechercher(terme) {
+        fetch(ctx + '/clients/api/recherche?q=' + encodeURIComponent(terme), {
+            headers: { 'Accept': 'application/json' }
+        })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (clients) {
+                resultats.innerHTML = '';
+                if (!clients || clients.length === 0) { cacherResultats(); return; }
+                clients.forEach(function (client) {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = 'list-group-item list-group-item-action';
+                    const tel = client.telephone ? ' · ' + client.telephone : '';
+                    item.textContent = client.nom + tel;
+                    item.addEventListener('click', function () { choisirClient(client); });
+                    resultats.appendChild(item);
+                });
+                resultats.style.display = 'block';
+            })
+            .catch(cacherResultats);
+    }
+
+    // Saisie manuelle : on repasse en "client de passage" (clientId effacé) et on cherche.
+    input.addEventListener('input', function () {
+        hiddenId.value = '';
+        majStatut();
+        const terme = input.value.trim();
+        clearTimeout(debounce);
+        if (terme.length < 2) { cacherResultats(); return; }
+        debounce = setTimeout(function () { rechercher(terme); }, 250);
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!resultats.contains(e.target) && e.target !== input) cacherResultats();
+    });
+
+    // Création rapide
+    btnNouveau.addEventListener('click', function () {
+        ncErreur.textContent = '';
+        ncNom.value = input.value.trim();
+        ncTelephone.value = '';
+        panneau.style.display = (panneau.style.display === 'none') ? 'block' : 'none';
+        if (panneau.style.display === 'block') ncNom.focus();
+    });
+    document.getElementById('ncAnnuler').addEventListener('click', function () {
+        panneau.style.display = 'none';
+    });
+    document.getElementById('ncEnregistrer').addEventListener('click', function () {
+        ncErreur.textContent = '';
+        const nom = ncNom.value.trim();
+        if (nom.length < 2) { ncErreur.textContent = 'Le nom est obligatoire (2 caractères min.).'; return; }
+        const body = new URLSearchParams();
+        body.append('nom', nom);
+        if (ncTelephone.value.trim()) body.append('telephone', ncTelephone.value.trim());
+        fetch(ctx + '/clients/api/creer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+            body: body.toString()
+        })
+            .then(function (r) {
+                if (!r.ok) throw new Error('Création impossible');
+                return r.json();
+            })
+            .then(function (client) {
+                choisirClient(client);
+                panneau.style.display = 'none';
+            })
+            .catch(function () { ncErreur.textContent = 'Erreur lors de la création du client.'; });
+    });
+
+    majStatut();
+})();
 </script>

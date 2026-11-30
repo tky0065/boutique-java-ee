@@ -22,6 +22,8 @@ public class VenteDto {
     private LocalDateTime dateVente;
     private BigDecimal montantTotal;
     private String nomClient;
+    /** Client enregistré rattaché (optionnel) — issue #7 F7. */
+    private Long clientId;
     private Long utilisateurId;
     private List<LigneVenteDto> lignesVente;
 }
