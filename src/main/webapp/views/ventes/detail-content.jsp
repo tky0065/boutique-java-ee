@@ -7,7 +7,12 @@
     <c:import url="../fragments/messages.jsp"/>
     <!-- En-tête -->
     <div class="page-header">
-        <h1 class="page-title">Détails de la Vente #${vente.id}</h1>
+        <h1 class="page-title">Détails de la Vente
+            <c:choose>
+                <c:when test="${not empty vente.numeroFacture}">${vente.numeroFacture}</c:when>
+                <c:otherwise>#${vente.id}</c:otherwise>
+            </c:choose>
+        </h1>
         <div class="btn-group">
             <a href="<c:url value='/tickets/${vente.id}'/>" class="btn btn-primary">
                 <i class="bi bi-receipt"></i> Imprimer Ticket
@@ -27,6 +32,17 @@
                 </div>
                 <div class="card-body">
                     <table class="table table-sm">
+                        <tr>
+                            <th>N° Facture :</th>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${not empty vente.numeroFacture}">
+                                        <span class="fw-bold">${vente.numeroFacture}</span>
+                                    </c:when>
+                                    <c:otherwise><span class="text-muted">—</span></c:otherwise>
+                                </c:choose>
+                            </td>
+                        </tr>
                         <tr>
                             <th>Date :</th>
                             <td>

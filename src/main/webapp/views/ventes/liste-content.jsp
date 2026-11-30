@@ -47,6 +47,7 @@
                     <thead>
                     <tr>
                         <th>N° Vente</th>
+                        <th>N° Facture</th>
                         <th>Date</th>
                         <th>Client</th>
                         <th>Montant</th>
@@ -58,6 +59,12 @@
                     <c:forEach items="${ventes}" var="vente">
                         <tr>
                             <td>${vente.id}</td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${not empty vente.numeroFacture}">${vente.numeroFacture}</c:when>
+                                    <c:otherwise><span class="text-muted">—</span></c:otherwise>
+                                </c:choose>
+                            </td>
                             <td>
                               ${vente.dateVenteFormatted}
                             </td>

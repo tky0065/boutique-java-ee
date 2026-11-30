@@ -39,6 +39,7 @@ public class VenteService {
     private final ProduitService produitService;
     private final UtilisateurRepository utilisateurRepository;
     private final ClientRepository clientRepository;
+    private final NumeroFactureService numeroFactureService;
    private final  Logger log = LogManager.getLogger();
     private final ProduitMapper produitMapper;
 
@@ -145,6 +146,13 @@ public class VenteService {
             vente.setMontantTotal(montantTotal);
             appliquerClient(vente, venteDto);
             log.info("Montant total calculé: {}", montantTotal);
+
+            // 4bis. Attribution atomique du numéro de facture à la validation
+            // (issue #6 — F4). Dans la même transaction, sous verrou : séquence
+            // continue, sans trou, remise à zéro chaque année.
+            String numeroFacture = numeroFactureService.attribuerProchainNumero();
+            vente.setNumeroFacture(numeroFacture);
+            log.info("Numéro de facture attribué: {}", numeroFacture);
 
             // 5. Sauvegarde de la vente
             log.info("Sauvegarde de la vente en base de données...");
@@ -258,6 +266,7 @@ public class VenteService {
     private VenteDto toDto(Vente vente) {
         VenteDto dto = new VenteDto();
         dto.setId(vente.getId());
+        dto.setNumeroFacture(vente.getNumeroFacture());
         dto.setNomClient(vente.getNomClient());
         dto.setClientId(vente.getClient() != null ? vente.getClient().getId() : null);
         dto.setMontantTotal(vente.getMontantTotal());
@@ -331,6 +340,7 @@ public class VenteService {
     private VenteResponse toVenteResponse(Vente vente) {
         VenteResponse response = new VenteResponse();
         response.setId(vente.getId());
+        response.setNumeroFacture(vente.getNumeroFacture());
         response.setDateVente(vente.getDateVente());
         response.setDateVenteFormatted(
                 vente.getDateVente().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
@@ -377,9 +387,21 @@ public class VenteService {
         return ventes;
     }
 
+    /**
+     * Supprime une vente. Une facture déjà validée (dotée d'un
+     * {@code numeroFacture}) ne peut pas être supprimée : cela créerait un trou
+     * dans la séquence des numéros émis, ce que la numérotation sans rupture
+     * (issue #6 — F4) interdit. Une vente numérotée doit être corrigée par un
+     * avoir, pas effacée.
+     */
     public void deleteVente(Long id) {
-        venteRepository.findById(id)
-                .ifPresent(venteRepository::delete);
-
+        venteRepository.findById(id).ifPresent(vente -> {
+            if (vente.getNumeroFacture() != null) {
+                throw new IllegalStateException(
+                        "Impossible de supprimer une facture validée (" + vente.getNumeroFacture()
+                                + ") : la séquence doit rester sans trou. Émettez un avoir à la place.");
+            }
+            venteRepository.delete(vente);
+        });
     }
 }
