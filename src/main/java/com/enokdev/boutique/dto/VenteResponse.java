@@ -23,6 +23,9 @@ public class VenteResponse {
     private BigDecimal montantTotal;
     private Long utilisateurId;
     private String nomClient;
+    /** Client enregistré rattaché (optionnel) — issue #7 F7. */
+    private Long clientId;
+    private String clientTelephone;
     private String utilisateurNomComplet;
 
     @NotEmpty(message = "Au moins une ligne de vente est requise")

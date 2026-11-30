@@ -3,11 +3,13 @@ package com.enokdev.boutique.service;
 import com.enokdev.boutique.dto.*;
 import com.enokdev.boutique.mapper.ProduitMapper;
 
+import com.enokdev.boutique.model.Client;
 import com.enokdev.boutique.model.LigneVente;
 import com.enokdev.boutique.model.Produit;
 import com.enokdev.boutique.model.Utilisateur;
 import com.enokdev.boutique.model.Vente;
 
+import com.enokdev.boutique.repository.ClientRepository;
 import com.enokdev.boutique.repository.UtilisateurRepository;
 import com.enokdev.boutique.repository.VenteRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -36,8 +38,35 @@ public class VenteService {
     private final VenteRepository venteRepository;
     private final ProduitService produitService;
     private final UtilisateurRepository utilisateurRepository;
+    private final ClientRepository clientRepository;
    private final  Logger log = LogManager.getLogger();
     private final ProduitMapper produitMapper;
+
+    /** Libellé des ventes sans client enregistré (client de passage anonyme). */
+    public static final String CLIENT_DE_PASSAGE = "Client de passage";
+
+    /**
+     * Rattache (ou détache) le client enregistré à la vente selon le DTO, et
+     * synchronise l'instantané {@code nomClient} (issue #7 — F7).
+     *
+     * <p>Si {@code clientId} est fourni, on attache la fiche et {@code nomClient}
+     * devient le nom du client. Sinon, le client est détaché et {@code nomClient}
+     * reste le texte libre saisi (client de passage), avec repli sur un libellé
+     * par défaut s'il est vide (la colonne est non-nulle).</p>
+     */
+    private void appliquerClient(Vente vente, VenteDto venteDto) {
+        if (venteDto.getClientId() != null) {
+            Client client = clientRepository.findById(venteDto.getClientId())
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "Client non trouvé: " + venteDto.getClientId()));
+            vente.setClient(client);
+            vente.setNomClient(client.getNom());
+        } else {
+            vente.setClient(null);
+            String nom = venteDto.getNomClient();
+            vente.setNomClient((nom == null || nom.trim().isEmpty()) ? CLIENT_DE_PASSAGE : nom);
+        }
+    }
 
     public List<VenteResponse> getAllVentes() {
         return venteRepository.findAll().stream()
@@ -114,7 +143,7 @@ public class VenteService {
             }
 
             vente.setMontantTotal(montantTotal);
-            vente.setNomClient(venteDto.getNomClient());
+            appliquerClient(vente, venteDto);
             log.info("Montant total calculé: {}", montantTotal);
 
             // 5. Sauvegarde de la vente
@@ -210,7 +239,7 @@ public class VenteService {
 
             // 6. Mise à jour des informations de la vente
             vente.setMontantTotal(montantTotal);
-            vente.setNomClient(venteDto.getNomClient());
+            appliquerClient(vente, venteDto);
             log.info("Montant total calculé: {}", montantTotal);
 
             // 7. Sauvegarde de la vente modifiée
@@ -230,6 +259,7 @@ public class VenteService {
         VenteDto dto = new VenteDto();
         dto.setId(vente.getId());
         dto.setNomClient(vente.getNomClient());
+        dto.setClientId(vente.getClient() != null ? vente.getClient().getId() : null);
         dto.setMontantTotal(vente.getMontantTotal());
         dto.setUtilisateurId(vente.getUtilisateur().getId());
 
@@ -261,6 +291,10 @@ public class VenteService {
         vente.setNomClient(dto.getNomClient());
         vente.setDateVente(dto.getDateVente());
         vente.setMontantTotal(dto.getMontantTotal());
+
+        if (dto.getClientId() != null) {
+            clientRepository.findById(dto.getClientId()).ifPresent(vente::setClient);
+        }
 
         if (dto.getUtilisateurId() != null) {
             Utilisateur utilisateur = utilisateurRepository.findById(dto.getUtilisateurId())
@@ -303,6 +337,10 @@ public class VenteService {
         );
         response.setMontantTotal(vente.getMontantTotal());
         response.setNomClient(vente.getNomClient());
+        if (vente.getClient() != null) {
+            response.setClientId(vente.getClient().getId());
+            response.setClientTelephone(vente.getClient().getTelephone());
+        }
         response.setUtilisateurNomComplet(vente.getUtilisateur().getNom() + " " + vente.getUtilisateur().getPrenom());
 
         // Mapping des lignes de vente

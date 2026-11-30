@@ -24,8 +24,21 @@ public class Vente {
     @Column(name = "date_vente", nullable = false)
     private LocalDateTime dateVente;
 
+    /**
+     * Nom du client au moment de la vente (instantané dénormalisé).
+     * Conservé même après l'introduction de l'entité {@link Client} (issue #7) :
+     * sert aux tickets, aux ventes anciennes et aux clients de passage sans fiche.
+     */
     @Column(name = "nom_client", nullable = false)
     private String nomClient;
+
+    /**
+     * Client enregistré rattaché à la vente (issue #7 — F7).
+     * Nullable : une vente de passage reste valide sans fiche client.
+     */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "client_id")
+    private Client client;
 
     @Column(name = "montant_total", nullable = false)
     private BigDecimal montantTotal;

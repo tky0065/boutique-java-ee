@@ -16,6 +16,7 @@ public class RolePermissions {
                 "PRODUIT_LIRE", "PRODUIT_CREER", "PRODUIT_MODIFIER", "PRODUIT_SUPPRIMER",
                 "LIVRAISON_LIRE", "LIVRAISON_CREER", "LIVRAISON_MODIFIER", "LIVRAISON_SUPPRIMER",
                 "UTILISATEUR_LIRE", "UTILISATEUR_CREER", "UTILISATEUR_MODIFIER", "UTILISATEUR_SUPPRIMER",
+                "CLIENT_LIRE", "CLIENT_CREER", "CLIENT_MODIFIER", "CLIENT_SUPPRIMER",
                 "RAPPORT_LIRE"
         ));
         PERMISSIONS.put(Utilisateur.Role.ADMIN, adminPerms);
@@ -23,7 +24,10 @@ public class RolePermissions {
         // Permissions VENDEUR
         Set<String> vendeurPerms = new HashSet<>(Arrays.asList(
                 "VENTE_LIRE", "VENTE_CREER",
-                "PRODUIT_LIRE"
+                "PRODUIT_LIRE",
+                // La caisse a besoin de consulter l'annuaire et de créer un
+                // client à la volée (issue #7) — sans pouvoir le modifier/supprimer.
+                "CLIENT_LIRE", "CLIENT_CREER"
         ));
         PERMISSIONS.put(Utilisateur.Role.VENDEUR, vendeurPerms);
 
