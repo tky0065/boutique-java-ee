@@ -26,6 +26,15 @@
                     </a>
                 </li>
             </c:if>
+            <%-- Menu Devis (VENDEUR, ADMIN) — issue #16 F10 --%>
+            <c:if test="${sessionScope.userRole == 'VENDEUR' || sessionScope.userRole == 'ADMIN'}">
+                <li class="nav-item">
+                    <a href="<c:url value='/devis'/>"
+                       class="nav-link ${pageContext.request.requestURI.contains('/devis') ? 'active' : ''}">
+                        <i class="bi bi-file-earmark-text"></i> Devis
+                    </a>
+                </li>
+            </c:if>
             <%-- Menu Clients / annuaire (VENDEUR, ADMIN) --%>
             <c:if test="${sessionScope.userRole == 'VENDEUR' || sessionScope.userRole == 'ADMIN'}">
                 <li class="nav-item">

@@ -51,6 +51,7 @@ class DemoDataServiceTest {
                 ClientRepository.class,
                 LivraisonRepository.class,
                 VenteRepository.class,
+                DevisRepository.class,
                 DemoDataMarkerRepository.class,
                 DemoDataService.class);
         context.refresh();

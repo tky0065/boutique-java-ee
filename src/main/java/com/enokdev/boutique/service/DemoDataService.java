@@ -45,6 +45,7 @@ public class DemoDataService {
     private final ClientRepository clientRepository;
     private final LivraisonRepository livraisonRepository;
     private final VenteRepository venteRepository;
+    private final DevisRepository devisRepository;
     private final DemoDataMarkerRepository markerRepository;
 
     /** Vrai si des données de démonstration sont actuellement présentes. */
@@ -337,7 +338,8 @@ public class DemoDataService {
                 continue;
             }
             long references = venteRepository.countLignesByProduitId(id)
-                    + livraisonRepository.countLignesByProduitId(id);
+                    + livraisonRepository.countLignesByProduitId(id)
+                    + devisRepository.countLignesByProduitId(id);
             if (references > 0) {
                 log.warn("Produit de démo (id={}) encore référencé par {} ligne(s) de "
                         + "vraies opérations : conservé (marqueur gardé).", id, references);
