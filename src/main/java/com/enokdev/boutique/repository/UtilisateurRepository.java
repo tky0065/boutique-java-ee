@@ -54,6 +54,18 @@ public class UtilisateurRepository {
         em.remove(em.contains(utilisateur) ? utilisateur : em.merge(utilisateur));
     }
 
+    /**
+     * Nombre d'utilisateurs portant un matricule donné. Sert au garde-fou de
+     * collision du chargement des données de démo (issue #19).
+     */
+    public long countByNumeroMatricule(String numeroMatricule) {
+        return em.createQuery(
+                        "SELECT COUNT(u) FROM Utilisateur u WHERE u.numeroMatricule = :matricule",
+                        Long.class)
+                .setParameter("matricule", numeroMatricule)
+                .getSingleResult();
+    }
+
 
 
 
