@@ -64,4 +64,40 @@ class ProduitMapperTest {
         Produit source = produitAvecCout(null);
         assertNull(mapper.toDto(source).getPrixAchat());
     }
+
+    /**
+     * Même motif que le coût d'achat pour la durée de garantie (issue #17 — F2) :
+     * les mises à jour de stock (vente / livraison) passent par {@code toDto},
+     * qui doit conserver la durée de garantie pour ne pas l'effacer au merge.
+     */
+    @Test
+    void dureeGarantieMois_survitAuRoundTrip_entity_dto_entity() {
+        Produit source = Produit.builder()
+                .id(7L).nom("Article").description("desc")
+                .prixUnitaire(new BigDecimal("1500")).prixAchat(new BigDecimal("1000"))
+                .quantiteStock(5).seuilAlerte(2)
+                .dureeGarantieMois(24)
+                .build();
+
+        ProduitDto dto = mapper.toDto(source);
+        assertEquals(24, dto.getDureeGarantieMois());
+
+        Produit back = mapper.toEntity(dto);
+        assertEquals(24, back.getDureeGarantieMois());
+    }
+
+    @Test
+    void updateEntityFromDto_metAJourLaDureeGarantie() {
+        Produit existant = produitAvecCout(new BigDecimal("1000"));
+        existant.setDureeGarantieMois(12);
+        ProduitDto formulaire = ProduitDto.builder()
+                .id(7L).nom("Article").description("desc")
+                .prixUnitaire(new BigDecimal("1500")).quantiteStock(5).seuilAlerte(2)
+                .dureeGarantieMois(36)
+                .build();
+
+        mapper.updateEntityFromDto(formulaire, existant);
+
+        assertEquals(36, existant.getDureeGarantieMois());
+    }
 }

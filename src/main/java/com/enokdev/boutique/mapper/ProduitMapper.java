@@ -20,6 +20,7 @@ public class ProduitMapper {
                 .prixAchat(produit.getPrixAchat())
                 .quantiteStock(produit.getQuantiteStock())
                 .seuilAlerte(produit.getSeuilAlerte())
+                .dureeGarantieMois(produit.getDureeGarantieMois())
                 .build();
     }
 
@@ -34,6 +35,7 @@ public class ProduitMapper {
                 .prixAchat(dto.getPrixAchat())
                 .quantiteStock(dto.getQuantiteStock())
                 .seuilAlerte(dto.getSeuilAlerte())
+                .dureeGarantieMois(dto.getDureeGarantieMois())
                 .build();
     }
 
@@ -47,6 +49,8 @@ public class ProduitMapper {
         produit.setPrixUnitaire(dto.getPrixUnitaire());
         produit.setQuantiteStock(dto.getQuantiteStock());
         produit.setSeuilAlerte(dto.getSeuilAlerte());
+        // Durée de garantie modifiable via le formulaire produit (issue #17 — F2).
+        produit.setDureeGarantieMois(dto.getDureeGarantieMois());
         // prixAchat volontairement non modifié ici : le coût d'achat est géré
         // uniquement via les livraisons, pas via le formulaire d'édition produit.
     }

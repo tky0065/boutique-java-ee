@@ -28,4 +28,24 @@ public class LigneVenteRepository {
         return em.merge(ligneVente);
     }
 
+    /**
+     * Retrouve les lignes de vente portant un numéro de série donné (issue #17 —
+     * F2 SAV). Recherche insensible à la casse et aux espaces de bord. En
+     * principe un seul résultat (un numéro = une unité), mais plusieurs sont
+     * possibles si le même numéro a été réutilisé : on les renvoie toutes, de la
+     * vente la plus récente à la plus ancienne.
+     */
+    public List<LigneVente> findByNumeroSerie(String numeroSerie) {
+        if (numeroSerie == null || numeroSerie.isBlank()) {
+            return List.of();
+        }
+        return em.createQuery(
+                        "SELECT lv FROM LigneVente lv JOIN lv.numerosSerie ns " +
+                                "WHERE LOWER(TRIM(ns)) = LOWER(:ns) " +
+                                "ORDER BY lv.vente.dateVente DESC",
+                        LigneVente.class)
+                .setParameter("ns", numeroSerie.trim())
+                .getResultList();
+    }
+
 }

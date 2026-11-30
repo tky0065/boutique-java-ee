@@ -44,6 +44,15 @@
                     </a>
                 </li>
             </c:if>
+            <%-- Menu SAV / garantie (VENDEUR, ADMIN) — issue #17 F2 --%>
+            <c:if test="${sessionScope.userRole == 'VENDEUR' || sessionScope.userRole == 'ADMIN'}">
+                <li class="nav-item">
+                    <a href="<c:url value='/sav'/>"
+                       class="nav-link ${pageContext.request.requestURI.contains('/sav') ? 'active' : ''}">
+                        <i class="bi bi-tools"></i> SAV / Garantie
+                    </a>
+                </li>
+            </c:if>
             <%-- Menu Produits (GESTIONNAIRE_STOCK, ADMIN) --%>
             <c:if test="${sessionScope.userRole == 'GESTIONNAIRE_STOCK' || sessionScope.userRole == 'ADMIN'}">
                 <li class="nav-item">

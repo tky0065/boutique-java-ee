@@ -171,6 +171,11 @@
                     </option>
                 </c:forEach>
             </select>
+            <%-- Numéros de série (optionnels, issue #17 — F2 SAV). Dans la cellule
+                 produit pour limiter l'impact sur la structure du tableau. --%>
+            <textarea class="form-control form-control-sm mt-1 numeros-serie"
+                      name="lignesVente[{index}].numerosSerieSaisie" rows="1"
+                      placeholder="N° série (optionnel, un par ligne)"></textarea>
         </td>
         <td>
             <input type="hidden" name="lignesVente[{index}].prixUnitaire" class="prix-unitaire-input">
@@ -193,9 +198,26 @@
     </tr>
 </template>
 
+<%-- Numéros de série existants (issue #17 — F2 SAV), rendus côté serveur et
+     échappés par c:out ; lus via textContent au chargement du formulaire. --%>
+<div id="existingSerialsData" style="display:none" aria-hidden="true">
+    <c:forEach items="${vente.lignesVente}" var="ligne" varStatus="status">
+        <span data-index="${status.index}"><c:forEach items="${ligne.numerosSerie}" var="ns" varStatus="s"><c:out value="${ns}"/><c:if test="${!s.last}">, </c:if></c:forEach></span>
+    </c:forEach>
+</div>
+
 
 <script>
     let indexProduit = ${isEdition ? vente.lignesVente.size() : 0};
+
+    // Numéros de série existants par index de ligne (issue #17 — F2 SAV).
+    // Lus depuis un bloc rendu côté serveur via textContent : échappement HTML
+    // par c:out (anti-XSS) et valeur décodée correcte quel que soit le caractère
+    // (pas d'injection dans une chaîne JS).
+    function serialsForIndex(index) {
+        const el = document.querySelector('#existingSerialsData [data-index="' + index + '"]');
+        return el ? el.textContent.trim() : '';
+    }
 
     function initExistingLines() {
         console.log("Initializing existing lines");
@@ -204,12 +226,17 @@
 
         <c:if test="${not empty vente.lignesVente}">
         <c:forEach items="${vente.lignesVente}" var="ligne" varStatus="status">
-        addNewLine({
-            produitId: '${ligne.produitId}',
-            prixUnitaire: '${ligne.prixUnitaire}',
-            quantite: '${ligne.quantite}',
-            index: ${status.index}
-        });
+        (function () {
+            const row = addNewLine({
+                produitId: '${ligne.produitId}',
+                prixUnitaire: '${ligne.prixUnitaire}',
+                quantite: '${ligne.quantite}',
+                index: ${status.index}
+            });
+            const serials = serialsForIndex(${status.index});
+            const champ = row.querySelector('.numeros-serie');
+            if (champ && serials) champ.value = serials;
+        })();
         </c:forEach>
         </c:if>
     }

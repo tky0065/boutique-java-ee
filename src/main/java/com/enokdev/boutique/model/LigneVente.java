@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -34,4 +36,18 @@ public class LigneVente {
 
     @Column(name = "montant_total", nullable = false)
     private BigDecimal montantTotal;
+
+    /**
+     * Numéros de série des unités vendues sur cette ligne (issue #17 — F2 SAV).
+     * Champ optionnel : zéro, un ou (jusqu'à) un numéro par unité si la quantité
+     * est supérieure à 1. Permet de retrouver la vente lors d'une réclamation.
+     * Pas de suivi unité-par-unité du stock : la quantité reste gérée globalement.
+     */
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(
+            name = "ligne_vente_numeros_serie",
+            joinColumns = @JoinColumn(name = "ligne_vente_id"))
+    @Column(name = "numero_serie", length = 100)
+    @Builder.Default
+    private List<String> numerosSerie = new ArrayList<>();
 }

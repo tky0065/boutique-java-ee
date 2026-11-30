@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @Builder
@@ -32,4 +33,14 @@ public class LigneVenteDto {
     private BigDecimal prixUnitaire;
 
     private BigDecimal montantTotal;
+
+    /**
+     * Numéros de série saisis au formulaire (issue #17 — F2 SAV), en texte libre :
+     * un par ligne ou séparés par des virgules/points-virgules. Optionnel. Le
+     * service en extrait la liste nettoyée ({@link #numerosSerie}).
+     */
+    private String numerosSerieSaisie;
+
+    /** Numéros de série de la ligne, nettoyés (affichage / relecture). */
+    private List<String> numerosSerie;
 }

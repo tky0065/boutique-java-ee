@@ -115,17 +115,11 @@ public class LivraisonService {
                 // Mise à jour du coût d'achat du produit (prix unitaire de la livraison)
                 produit.setPrixAchat(ligneDto.getPrixUnitaire());
 
-                // Mise à jour du stock
+                // Mise à jour du stock. On repart du produit complet (via le mapper)
+                // pour ne perdre aucun champ au merge : coût d'achat, seuil, durée
+                // de garantie (issue #17), etc.
                 produit.setQuantiteStock(produit.getQuantiteStock() + ligneDto.getQuantite());
-                produitService.saveProduit(ProduitDto.builder()
-                        .id(produit.getId())
-                        .nom(produit.getNom())
-                        .description(produit.getDescription())
-                        .prixUnitaire(produit.getPrixUnitaire())
-                        .prixAchat(produit.getPrixAchat())
-                        .quantiteStock(produit.getQuantiteStock())
-                        .seuilAlerte(produit.getSeuilAlerte())
-                        .build());
+                produitService.saveProduit(produitMapper.toDto(produit));
             }
 
             livraison.setMontantTotal(montantTotal);
@@ -200,17 +194,11 @@ public class LivraisonService {
                 // Mise à jour du coût d'achat du produit (prix unitaire de la livraison)
                 produit.setPrixAchat(ligneDto.getPrixUnitaire());
 
-                // Mise à jour du stock avec la nouvelle quantité
+                // Mise à jour du stock avec la nouvelle quantité. On repart du produit
+                // complet (via le mapper) pour ne perdre aucun champ au merge : coût
+                // d'achat, seuil, durée de garantie (issue #17), etc.
                 produit.setQuantiteStock(produit.getQuantiteStock() + ligneDto.getQuantite());
-                produitService.saveProduit(ProduitDto.builder()
-                        .id(produit.getId())
-                        .nom(produit.getNom())
-                        .description(produit.getDescription())
-                        .prixUnitaire(produit.getPrixUnitaire())
-                        .prixAchat(produit.getPrixAchat())
-                        .quantiteStock(produit.getQuantiteStock())
-                        .seuilAlerte(produit.getSeuilAlerte())
-                        .build());
+                produitService.saveProduit(produitMapper.toDto(produit));
             }
 
             livraison.setMontantTotal(montantTotal);

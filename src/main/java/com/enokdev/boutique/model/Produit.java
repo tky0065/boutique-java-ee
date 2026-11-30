@@ -39,4 +39,13 @@ public class Produit {
 
     @Column(name = "seuil_alerte")
     private Integer seuilAlerte;
+
+    /**
+     * Durée de garantie en mois propre au produit (issue #17 — F2 SAV).
+     * Nullable / {@code 0} : le produit n'a pas de garantie. Sert à calculer,
+     * à partir de la date de vente, si une unité est encore sous garantie
+     * (voir {@code GarantieCalculator}).
+     */
+    @Column(name = "duree_garantie_mois")
+    private Integer dureeGarantieMois;
 }
