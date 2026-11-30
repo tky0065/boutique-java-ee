@@ -35,7 +35,7 @@
                         </tr>
                         <tr>
                             <th>Client :</th>
-                            <td>${vente.nomClient}</td>
+                            <td><c:out value="${vente.nomClient}"/></td>
                         </tr>
                         <tr>
                             <th>Vendeur :</th>
@@ -159,7 +159,7 @@
                                         <tr>
                                             <td>${p.datePaiementFormatted}</td>
                                             <td>${p.moyenPaiementLibelle}</td>
-                                            <td>${empty p.reference ? '—' : p.reference}</td>
+                                            <td><c:out value="${p.reference}" default="—"/></td>
                                             <td class="text-end">
                                                 <fmt:formatNumber value="${p.montant}" pattern="#,##0"/> FCFA
                                             </td>
@@ -186,8 +186,10 @@
             <div class="card shadow h-100">
                 <div class="card-header"><h5 class="mb-0">Encaisser un versement</h5></div>
                 <div class="card-body">
+                    <c:set var="peutEncaisser"
+                           value="${sessionScope.userRole == 'VENDEUR' || sessionScope.userRole == 'ADMIN'}"/>
                     <c:choose>
-                        <c:when test="${vente.resteDu > 0}">
+                        <c:when test="${vente.resteDu > 0 && peutEncaisser}">
                             <p class="mb-3">
                                 Reste dû :
                                 <span class="fw-bold text-danger">
@@ -220,6 +222,15 @@
                                     <i class="bi bi-cash-coin"></i> Enregistrer le versement
                                 </button>
                             </form>
+                        </c:when>
+                        <c:when test="${vente.resteDu > 0}">
+                            <p class="mb-0">
+                                Reste dû :
+                                <span class="fw-bold text-danger">
+                                    <fmt:formatNumber value="${vente.resteDu}" pattern="#,##0"/> FCFA
+                                </span>
+                                <br><span class="text-muted small">Encaissement réservé au vendeur / gérant.</span>
+                            </p>
                         </c:when>
                         <c:otherwise>
                             <p class="text-success mb-0">

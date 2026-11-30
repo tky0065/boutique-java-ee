@@ -188,6 +188,12 @@ public class VenteService {
             // 5. Règlement initial (issue #15 — F8) : montant payé à la caisse,
             // borné à [0, total] ; défaut = total (vente payée comptant).
             BigDecimal montantVerse = bornerMontantVerse(venteDto.getMontantPaye(), montantTotal);
+            // Une vente non entièrement réglée doit être rattachée à un client
+            // enregistré, sinon la créance n'est attribuable à personne (issue #15).
+            if (montantVerse.compareTo(montantTotal) < 0 && vente.getClient() == null) {
+                throw new IllegalArgumentException(
+                        "Un client enregistré est requis pour une vente à crédit ou partielle.");
+            }
             vente.setMontantPaye(montantVerse);
             vente.setStatut(PaiementCalculator.statut(montantTotal, montantVerse));
 
@@ -470,8 +476,10 @@ public class VenteService {
     }
 
     public void deleteVente(Long id) {
-        venteRepository.findById(id)
-                .ifPresent(venteRepository::delete);
-
+        venteRepository.findById(id).ifPresent(vente -> {
+            // Supprime d'abord les paiements rattachés (FK) — issue #15.
+            paiementRepository.deleteByVenteId(id);
+            venteRepository.delete(vente);
+        });
     }
 }

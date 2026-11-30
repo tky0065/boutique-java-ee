@@ -37,6 +37,13 @@ public class PaiementRepository {
         return query.getResultList();
     }
 
+    /** Supprime tous les paiements d'une vente (avant suppression de la vente, FK). */
+    public int deleteByVenteId(Long venteId) {
+        return em.createQuery("DELETE FROM Paiement p WHERE p.vente.id = :venteId")
+                .setParameter("venteId", venteId)
+                .executeUpdate();
+    }
+
     /** Somme des versements encaissés pour une vente (0 si aucun). */
     public BigDecimal sumByVenteId(Long venteId) {
         TypedQuery<BigDecimal> query = em.createQuery(

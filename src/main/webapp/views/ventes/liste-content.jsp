@@ -62,7 +62,7 @@
                             <td>
                               ${vente.dateVenteFormatted}
                             </td>
-                            <td>${vente.nomClient}</td>
+                            <td><c:out value="${vente.nomClient}"/></td>
                             <td>
                                 <fmt:formatNumber value="${vente.montantTotal}" pattern="#,##0"/> FCFA
                             </td>

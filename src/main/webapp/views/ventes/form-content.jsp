@@ -121,7 +121,7 @@
                             <div class="col-md-4">
                                 <label for="montantPaye" class="form-label">Montant payé (FCFA)</label>
                                 <input type="number" class="form-control" id="montantPaye" name="montantPaye"
-                                       min="0" step="1" value="0">
+                                       min="0" step="1" value="0" required>
                             </div>
                             <div class="col-md-4">
                                 <label for="moyenPaiement" class="form-label">Moyen de paiement</label>
