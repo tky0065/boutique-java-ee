@@ -83,6 +83,16 @@
     /* --- Alias Bootstrap globaux ---------------------------------------- */
     --bs-primary: var(--brand-600);
     --bs-primary-rgb: 11, 110, 80;
+    /* États : les utilitaires Bootstrap (.text-*, .bg-*, .border-*,
+       .btn-outline-*) consomment les tokens d'état du système. */
+    --bs-success: var(--success);
+    --bs-success-rgb: 28, 125, 84;
+    --bs-danger:  var(--danger);
+    --bs-danger-rgb: 194, 59, 46;
+    --bs-warning: var(--warning);
+    --bs-warning-rgb: 180, 118, 10;
+    --bs-info:    var(--info);
+    --bs-info-rgb: 29, 111, 145;
     --bs-link-color: var(--brand-700);
     --bs-link-color-rgb: 8, 90, 65;
     --bs-link-hover-color: var(--brand-800);

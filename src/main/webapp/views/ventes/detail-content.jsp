@@ -1,18 +1,18 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <div class="container-fluid mt-4 mb-4">
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
     <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Détails de la Vente #${vente.id}</h1>
+    <div class="page-header">
+        <h1 class="page-title">Détails de la Vente #${vente.id}</h1>
         <div class="btn-group">
-            <a href="<c:url value='/tickets/${vente.id}'/>" class="btn btn-secondary">
+            <a href="<c:url value='/tickets/${vente.id}'/>" class="btn btn-primary">
                 <i class="bi bi-receipt"></i> Imprimer Ticket
             </a>
-            <a href="<c:url value='/ventes'/>" class="btn btn-primary">
+            <a href="<c:url value='/ventes'/>" class="btn btn-secondary">
                 <i class="bi bi-arrow-left"></i> Retour
             </a>
         </div>

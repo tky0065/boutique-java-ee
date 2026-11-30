@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 
 <!DOCTYPE html>
@@ -11,10 +11,12 @@
     <title>Gestion Boutique - Ventes</title>
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<c:url value='/resources/css/bootstrap.min.css'/>" rel="stylesheet">
     <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <link href="<c:url value='/resources/css/bootstrap-icons.css'/>" rel="stylesheet">
+    <!-- Système de design (tokens + composants) -->
+    <link href="<c:url value='/resources/css/theme.css'/>" rel="stylesheet">
+    <!-- Shell de l'application -->
     <link href="<c:url value='/resources/css/dashboard.css'/>" rel="stylesheet">
 </head>
 <body>
@@ -30,20 +32,19 @@
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
     <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Alertes Stock</h1>
+    <div class="page-header">
+        <h1 class="page-title">Alertes Stock</h1>
         <div class="btn-group">
-            <button type="button" class="btn btn-warning" onclick="markAllAsRead()">
+            <button type="button" class="btn btn-outline-secondary" onclick="markAllAsRead()">
                 <i class="bi bi-check-all"></i> Marquer tout comme lu
             </button>
         </div>
     </div>
 
     <!-- Liste des alertes -->
-    <div class="card shadow">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table">
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
                     <thead>
                     <tr>
                         <th>Produit</th>
@@ -58,7 +59,7 @@
                         <tr>
                             <td>${alerte.nom}</td>
                             <td class="text-center">
-                                    <span class="badge bg-${alerte.quantiteStock == 0 ? 'danger' : 'warning'}">
+                                    <span class="status-badge ${alerte.quantiteStock == 0 ? 'is-danger' : 'is-warning'}">
                                             ${alerte.quantiteStock}
                                     </span>
                             </td>
@@ -66,17 +67,16 @@
                             <td>
                                 <c:choose>
                                     <c:when test="${alerte.quantiteStock == 0}">
-                                        <span class="badge bg-danger">Rupture de stock</span>
+                                        <span class="status-badge is-danger">Rupture de stock</span>
                                     </c:when>
                                     <c:otherwise>
-                                        <span class="badge bg-warning">Stock faible</span>
+                                        <span class="status-badge is-warning">Stock faible</span>
                                     </c:otherwise>
                                 </c:choose>
                             </td>
                             <td>
                                 <a href="<c:url value='/produits/editer/${alerte.produitId}'/>"
-
-                                   class="btn btn-sm btn-success">
+                                   class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-plus-circle"></i> Commander
                                 </a>
                             </td>
@@ -86,7 +86,6 @@
                 </table>
             </div>
         </div>
-    </div>
 </div>
 <!-- Footer -->
 <c:import url="../layout/footer.jsp"/>

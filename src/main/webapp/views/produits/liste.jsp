@@ -1,6 +1,6 @@
 
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -12,31 +12,12 @@
     <link href="<c:url value='/resources/css/bootstrap.min.css'/>" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="<c:url value='/resources/css/bootstrap-icons.css'/>" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Système de design (tokens + composants) -->
+    <link href="<c:url value='/resources/css/theme.css'/>" rel="stylesheet">
+    <!-- Shell de l'application -->
     <link href="<c:url value='/resources/css/dashboard.css'/>" rel="stylesheet">
     <%--     Chart js--%>
     <script src="<c:url value='/resources/js/chart.js'/>"></script>
-    <!-- Custom CSS -->
-    <style>
-        .pagination {
-            margin-bottom: 0;
-        }
-
-        .page-link {
-            padding: 0.5rem 0.75rem;
-            font-size: 0.875rem;
-        }
-
-        .form-select-sm {
-            padding-top: 0.25rem;
-            padding-bottom: 0.25rem;
-        }
-
-        .card-footer {
-            background-color: #f8f9fa;
-            padding: 0.75rem 1.25rem;
-        }
-    </style>
 
 </head>
 <body>

@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -11,7 +11,9 @@
     <link href="<c:url value='/resources/css/bootstrap.min.css'/>" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="<c:url value='/resources/css/bootstrap-icons.css'/>" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Système de design (tokens + composants) -->
+    <link href="<c:url value='/resources/css/theme.css'/>" rel="stylesheet">
+    <!-- Shell de l'application -->
     <link href="<c:url value='/resources/css/dashboard.css'/>" rel="stylesheet">
     <script src="<c:url value='/resources/js/chart.js'/>"></script>
 </head>
@@ -27,8 +29,8 @@
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
     <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Historique des Opérations</h1>
+    <div class="page-header">
+        <h1 class="page-title">Historique des Opérations</h1>
     </div>
 
     <!-- Filtres -->
@@ -62,10 +64,9 @@
     </div>
 
     <!-- Tableau des opérations -->
-    <div class="card shadow">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-striped">
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
                     <thead>
                     <tr>
                         <th>Date</th>
@@ -81,7 +82,7 @@
                         <tr>
                             <td>${operation.dateFormatted}</td>
                             <td>
-                                    <span class="badge ${operation.type == 'VENTE' ? 'bg-success' : 'bg-primary'}">
+                                    <span class="status-badge ${operation.type == 'VENTE' ? 'is-success' : 'is-info'}">
                                             ${operation.type}
                                     </span>
                             </td>
@@ -99,7 +100,7 @@
                                     </a>
                                     <c:if test="${operation.type == 'VENTE'}">
                                         <a  href="<c:url value='/tickets/${operation.id}'/>"
-                                           class="btn btn-sm btn-outline-success" title="Ticket">
+                                           class="btn btn-sm btn-outline-secondary" title="Ticket">
                                             <i class="bi bi-receipt"></i>
                                         </a>
                                     </c:if>
@@ -111,7 +112,6 @@
                 </table>
             </div>
         </div>
-    </div>
 
     <!-- Modal détails -->
     <div class="modal fade" id="detailsModal" tabindex="-1">
@@ -126,7 +126,6 @@
                 </div>
             </div>
         </div>
-        <c:import url="../layout/footer.jsp"/>
     </div>
 </div>
         <!-- Footer -->
@@ -162,7 +161,7 @@
     });
 </script>
         <!-- Scripts -->
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="<c:url value='/resources/js/dashboard.css'/>"></script>
+        <script src="<c:url value='/resources/js/popper.min.js'/>"></script>
+        <script src="<c:url value='/resources/js/bootstrap.bundle.min.js'/>"></script>
 </body>
 </html>

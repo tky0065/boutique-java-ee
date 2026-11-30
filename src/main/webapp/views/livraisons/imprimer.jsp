@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <!DOCTYPE html>
 <html>
@@ -11,7 +11,9 @@
     <link href="<c:url value='/resources/css/bootstrap.min.css'/>" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="<c:url value='/resources/css/bootstrap-icons.css'/>" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Système de design (tokens + composants) -->
+    <link href="<c:url value='/resources/css/theme.css'/>" rel="stylesheet">
+    <!-- Shell de l'application -->
     <link href="<c:url value='/resources/css/dashboard.css'/>" rel="stylesheet">
     <%--     Chart js--%>
     <script src="<c:url value='/resources/js/chart.js'/>"></script>
@@ -165,7 +167,8 @@
         const contenu = document.getElementById('bonLivraison').innerHTML;
         const fenetre = window.open('', '', 'height=600,width=800');
         fenetre.document.write('<html><head><title>Bon de livraison #${livraison.id}</title>');
-        fenetre.document.write('<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">');
+        fenetre.document.write('<link href="<c:url value="/resources/css/bootstrap.min.css"/>" rel="stylesheet">');
+        fenetre.document.write('<link href="<c:url value="/resources/css/theme.css"/>" rel="stylesheet">');
         fenetre.document.write('</head><body class="p-4">');
         fenetre.document.write(contenu);
         fenetre.document.write('</body></html>');

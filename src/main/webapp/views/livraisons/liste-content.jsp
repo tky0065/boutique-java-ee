@@ -1,13 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 
 <div class="container-fluid mt-4 mb-4">
     <!-- Messages flash -->
     <c:import url="../fragments/messages.jsp"/>
     <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Liste des Livraisons</h1>
+    <div class="page-header">
+        <h1 class="page-title">Liste des Livraisons</h1>
         <a href="<c:url value='/livraisons/nouvelle'/>" class="btn btn-primary">
             <i class="bi bi-plus-lg"></i> Nouvelle Livraison
         </a>
@@ -43,11 +43,10 @@
     </div>
 
     <!-- Liste des livraisons -->
-    <div class="card shadow">
-        <div class="card-body">
+    <div class="table-card">
             <div class="table-responsive">
                 <table class="table table-hover">
-                    <thead class="table-light">
+                    <thead>
                     <tr>
                         <th>N° Livraison</th>
                         <th>Date</th>
@@ -72,18 +71,18 @@
                             <td>
                                 <div class="btn-group gap-1">
                                     <a href="<c:url value='/livraisons/${livraison.id}'/>"
-                                       class="btn btn-sm btn-info rounded-circle" title="Détails">
+                                       class="btn btn-sm btn-outline-secondary" title="Détails">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <a href="<c:url value='/livraisons/imprimer/${livraison.id}'/>"
-                                       class="btn btn-sm btn-secondary rounded-circle" title="Imprimer">
+                                       class="btn btn-sm btn-outline-secondary" title="Imprimer">
                                         <i class="bi bi-printer"></i>
                                     </a>
                                     <a href="<c:url value='/livraisons/editer/${livraison.id}'/>"
-                                       class="btn btn-sm btn-warning rounded-circle" title="Modifier">
+                                       class="btn btn-sm btn-outline-secondary" title="Modifier">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <button type="button" class="btn btn-sm btn-danger rounded-circle" title="Supprimer"
+                                    <button type="button" class="btn btn-sm btn-danger" title="Supprimer"
                                             onclick="confirmerSuppression(${livraison.id})">
                                         <i class="bi bi-trash"></i>
                                     </button>
@@ -95,7 +94,6 @@
                 </table>
             </div>
         </div>
-    </div>
 </div>
 <!-- Modal de confirmation de suppression -->
 <div class="modal fade" id="suppressionModal" tabindex="-1">

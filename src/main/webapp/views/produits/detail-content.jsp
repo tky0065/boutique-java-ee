@@ -1,16 +1,16 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <div class="container-fluid mb-4 mt-4">
     <c:import url="../fragments/messages.jsp"/>
     <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Détails du Produit</h1>
+    <div class="page-header">
+        <h1 class="page-title">Détails du Produit</h1>
         <div class="btn-group">
-            <a href="<c:url value='/produits/${produit.id}'/>" class="btn btn-warning">
+            <a href="<c:url value='/produits/${produit.id}'/>" class="btn btn-primary">
                 <i class="bi bi-pencil"></i> Modifier
             </a>
-            <a href="<c:url value='/produits/liste'/>" class="btn btn-primary">
+            <a href="<c:url value='/produits/liste'/>" class="btn btn-secondary">
                 <i class="bi bi-arrow-left"></i> Retour
             </a>
         </div>
@@ -59,7 +59,7 @@
                                 <td>
                                     <c:set var="margeUnitaire"
                                            value="${produit.prixUnitaire - (empty produit.prixAchat ? 0 : produit.prixAchat)}"/>
-                                    <span class="badge ${margeUnitaire >= 0 ? 'bg-success' : 'bg-danger'} fs-6">
+                                    <span class="status-badge ${margeUnitaire >= 0 ? 'is-success' : 'is-danger'}">
                                         <fmt:formatNumber value="${margeUnitaire}" pattern="#,##0"/> FCFA
                                     </span>
                                 </td>
@@ -68,7 +68,7 @@
                         <tr>
                             <th>Quantité en stock :</th>
                             <td>
-                                <span class="badge ${produit.quantiteStock <= produit.seuilAlerte ? 'bg-danger' : 'bg-success'} fs-6">
+                                <span class="status-badge ${produit.quantiteStock <= produit.seuilAlerte ? 'is-danger' : 'is-success'}">
                                     ${produit.quantiteStock}
                                 </span>
                             </td>
