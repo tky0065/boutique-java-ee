@@ -9,9 +9,14 @@
     <!-- En-tête -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3 mb-0">Gestion des Produits</h1>
-        <a href="<c:url value='/produits/nouveau'/>" class="btn btn-primary">
-            <i class="bi bi-plus-lg"></i> Nouveau Produit
-        </a>
+        <div class="d-flex gap-2">
+            <a href="<c:url value='/etiquettes'/>" class="btn btn-outline-secondary">
+                <i class="bi bi-upc-scan"></i> Étiquettes
+            </a>
+            <a href="<c:url value='/produits/nouveau'/>" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Nouveau Produit
+            </a>
+        </div>
     </div>
 
     <!-- Recherche et filtres -->

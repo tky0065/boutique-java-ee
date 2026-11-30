@@ -35,6 +35,15 @@
                     </a>
                 </li>
             </c:if>
+            <%-- Menu Étiquettes code-barres (GESTIONNAIRE_STOCK, ADMIN) --%>
+            <c:if test="${sessionScope.userRole == 'GESTIONNAIRE_STOCK' || sessionScope.userRole == 'ADMIN'}">
+                <li class="nav-item">
+                    <a href="<c:url value='/etiquettes'/>"
+                       class="nav-link py-2 px-2 ${pageContext.request.requestURI.contains('/etiquettes') ? 'active' : ''}">
+                        <i class="bi bi-upc-scan"></i> Étiquettes
+                    </a>
+                </li>
+            </c:if>
             <%-- Menu Livraisons (GESTIONNAIRE_STOCK, ADMIN) --%>
             <c:if test="${sessionScope.userRole == 'GESTIONNAIRE_STOCK' || sessionScope.userRole == 'ADMIN'}">
                 <li class="nav-item">
