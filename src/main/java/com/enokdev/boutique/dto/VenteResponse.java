@@ -18,6 +18,8 @@ import java.util.List;
 @AllArgsConstructor
 public class VenteResponse {
     private Long id;
+    /** Numéro de facture FAC-AAAA-NNNNN (issue #6 — F4) ; null pour les ventes anciennes. */
+    private String numeroFacture;
     private LocalDateTime dateVente;
     private String dateVenteFormatted;
     private BigDecimal montantTotal;

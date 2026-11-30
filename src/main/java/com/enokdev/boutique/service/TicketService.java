@@ -36,6 +36,12 @@ public class TicketService {
 
             // Informations de la vente
             writer.println("Date  : " + vente.getDateVente().format(dateFormatter));
+            // Numéro de facture FAC-AAAA-NNNNN (issue #6 — F4). Ligne omise pour
+            // les ventes antérieures à la numérotation ; le numéro de ticket
+            // technique ci-dessous reste imprimé dans tous les cas.
+            if (vente.getNumeroFacture() != null) {
+                writer.println("Facture: " + vente.getNumeroFacture());
+            }
             writer.println("Ticket: #" + String.format("%06d", vente.getId()));
             if (vente.getUtilisateurId() != null) {
                 writer.println("Vendeur: #" + vente.getUtilisateurId());

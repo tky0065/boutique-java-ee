@@ -25,6 +25,15 @@ public class Vente {
     private LocalDateTime dateVente;
 
     /**
+     * Numéro de facture au format {@code FAC-AAAA-NNNNN} (issue #6 — F4).
+     * Attribué atomiquement à la validation de la vente, indépendant de
+     * l'identifiant technique. Unique ; nullable pour les ventes antérieures
+     * à l'introduction de la numérotation.
+     */
+    @Column(name = "numero_facture", unique = true, length = 20)
+    private String numeroFacture;
+
+    /**
      * Nom du client au moment de la vente (instantané dénormalisé).
      * Conservé même après l'introduction de l'entité {@link Client} (issue #7) :
      * sert aux tickets, aux ventes anciennes et aux clients de passage sans fiche.
